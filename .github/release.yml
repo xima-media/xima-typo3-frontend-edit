@@ -1,0 +1,32 @@
+changelog:
+  exclude:
+    labels:
+      - duplicate
+      - invalid
+      - wontfix
+  categories:
+    - title: ⚡ Breaking
+      labels:
+        - breaking
+    - title: 🚨 Security fixes
+      labels:
+        - security
+    - title: 🚀 Improved
+      labels:
+        - enhancement
+        - performance
+    - title: 🚑 Fixed
+      labels:
+        - bug
+    - title: 📖 Documentation
+      labels:
+        - documentation
+    - title: 👷 Changed
+      labels:
+        - chore
+    - title: ⚙️ Dependencies
+      labels:
+        - dependencies
+    - title: Other changes
+      labels:
+        - '*'
