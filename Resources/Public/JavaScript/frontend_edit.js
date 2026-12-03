@@ -273,6 +273,33 @@
   };
 
   /**
+   * Scrolls to the element that was just edited. contextual_edit.js and
+   * iframe_edit.js reload the page with ?scrollToContent={uid} after a save and
+   * drop the #c{uid} fragment, so nothing else would scroll.
+   */
+  const ScrollToEdited = {
+    PARAM: 'scrollToContent',
+
+    run() {
+      const url = new URL(window.location.href);
+      const raw = url.searchParams.get(this.PARAM);
+      if (raw === null) return;
+
+      url.searchParams.delete(this.PARAM);
+      window.history.replaceState(window.history.state, '', url.toString());
+
+      if (window.FRONTEND_EDIT_ENABLE_SCROLL_TO_ELEMENT === false) return;
+
+      const uid = parseInt(raw, 10);
+      if (!Number.isFinite(uid)) return;
+
+      const target = Registry.get(uid)?.element || document.getElementById('c' + uid);
+      // 'instant' so a site-wide scroll-behavior: smooth cannot animate this jump
+      if (target) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  };
+
+  /**
    * Delete Handler - Confirmation dialog + fetch-based deletion
    * Labels are provided by ResourceRendererService via window.FRONTEND_EDIT_DELETE_LABELS
    */
@@ -2453,6 +2480,10 @@
           stack: error.stack
         }, 'error');
         Notification.show({ title: 'Frontend Edit', message: 'Initialization error', severity: 'warning' });
+      } finally {
+        // Also after a failed init: the #c{uid} fallback needs no registry, and
+        // the parameter must not linger in the URL.
+        ScrollToEdited.run();
       }
     },
 
