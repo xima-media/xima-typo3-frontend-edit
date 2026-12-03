@@ -1,14 +1,14 @@
 name: PR labels
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened]
 
 permissions: {}
 
 jobs:
   labels:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/pr-labels.yml@21f96a9f6acbd5c07ae8895aec8194daa9cc35d5 # 1.1.0
+    uses: konradmichalik/reusable-github-actions/.github/workflows/pr-labels.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
     permissions:
       pull-requests: write
       issues: write
