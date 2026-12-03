@@ -147,9 +147,11 @@ empty anchor is not counted, so the anchor pattern
 Two features still rely on the c-id and do not work for elements that are only
 detected through markers or the ``data-frontend-edit`` attribute:
 
-*   Jumping back to the element after saving
+*   Jumping back to the element after saving in the backend itself
     (:confval:`frontendEdit.enableScrollToElement`), which uses the fragment
-    ``#c{uid}`` of the return URL.
+    ``#c{uid}`` of the return URL. After saving in the sidebar or the modal the
+    element is found through the detected element, so this works for markers
+    and the ``data-frontend-edit`` attribute as well.
 *   :ref:`drag-and-drop`, which collects the movable elements of a column by
     their c-id.
 
