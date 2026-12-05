@@ -89,7 +89,7 @@ final class ButtonTest extends TestCase
     public function setIconChangesIcon(): void
     {
         $button = new Button('Label', ButtonType::Link, null, null, false);
-        $icon = $this->createStub(Icon::class);
+        $icon = self::createStub(Icon::class);
         $button->setIcon($icon);
 
         self::assertSame($icon, $button->getIcon());
@@ -279,7 +279,7 @@ final class ButtonTest extends TestCase
     #[WithGlobal('LANG', new FakeLanguageService())]
     public function renderIncludesIconMarkupWhenIconIsSet(): void
     {
-        $icon = $this->createStub(Icon::class);
+        $icon = self::createStub(Icon::class);
         $icon->method('getAlternativeMarkup')->willReturn('<svg>icon</svg>');
 
         $button = new Button('Label', ButtonType::Link, null, $icon, false);

@@ -1,13 +1,20 @@
 name: Tests
 on:
   push:
-    branches:
-      - main
+    branches: [main, 'renovate/**']
   pull_request: ~
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/tests-typo3.yml@48fcbd0657c3818eac74b9d91dc26c29ad76c5ab # 1.0.0
+    uses: konradmichalik/reusable-github-actions/.github/workflows/tests-typo3.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
+    permissions:
+      contents: read
     with:
       php-versions: '["8.2", "8.3", "8.4", "8.5", "8.6"]'
       typo3-versions: '["13.4", "14.3"]'

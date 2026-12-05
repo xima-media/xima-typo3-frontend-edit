@@ -5,13 +5,14 @@ declare(strict_types=1);
 /*
  * This file is part of the "xima_typo3_frontend_edit" TYPO3 CMS extension.
  *
- * (c) 2024-2026 Konrad Michalik <hej@konradmichalik.dev>
+ * (c) 2024 Konrad Michalik <hej@konradmichalik.dev>
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
 
 use KonradMichalik\PhpCsFixerPreset\Config;
+use KonradMichalik\PhpCsFixerPreset\Package\{Author, CopyrightRange, Type};
 use KonradMichalik\PhpCsFixerPreset\Rules\Header;
 use KonradMichalik\PhpCsFixerPreset\Rules\Set\RuleSet;
 use KonradMichalik\PhpDocBlockHeaderFixer\Generators\DocBlockHeader;
@@ -25,16 +26,22 @@ return Config::create()
         new DocBlockHeaderFixer(),
     ])
     ->withRule(
-        Header::fromComposer($rootPath.'/composer.json'),
+        Header::create(
+            'xima_typo3_frontend_edit',
+            Type::TYPO3Extension,
+            Author::create('Konrad Michalik', 'hej@konradmichalik.dev'),
+            CopyrightRange::from(2024),
+        ),
     )
     ->withRule(
         RuleSet::fromArray(
-            DocBlockHeader::fromComposer($rootPath.'/composer.json')->__toArray(),
+            DocBlockHeader::fromComposer()->__toArray(),
         ),
     )
     ->withFinder(
         static fn (Finder $finder) => $finder
             ->in($rootPath)
+            ->exclude(['.ddev'])
             ->notPath(['ext_emconf.php']),
     )
 ;

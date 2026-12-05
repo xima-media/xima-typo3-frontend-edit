@@ -1,0 +1,49 @@
+includes:
+	- phpstan.neon
+
+parameters:
+	# The lock resolves TYPO3 14. Baseline entries and the deprecation ignores that only apply there do not match on 13.4.
+	reportUnmatchedIgnoredErrors: false
+
+	ignoreErrors:
+		# BackendUserAuthentication::checkRecordEditAccess() and AccessCheckResult exist from TYPO3 14.2 on.
+		# The code and the test doubles use them behind a version check or method_exists().
+		-
+			identifier: method.notFound
+			message: '#checkRecordEditAccess\(\)#'
+			path: ../../Classes/Utility/Compatibility/BackendUserUtility.php
+		-
+			identifier: typePerfect.noMixedPropertyFetcher
+			message: '#checkRecordEditAccess#'
+			path: ../../Classes/Utility/Compatibility/BackendUserUtility.php
+		-
+			identifier: class.notFound
+			message: '#AccessCheckResult#'
+			paths:
+				- ../Unit/Fixtures/FakeBackendUser.php
+				- ../Unit/Service/Content/ContentElementFilterTest.php
+				- ../Unit/Service/Menu/AdditionalDataHandlerTest.php
+		-
+			identifier: missingType.parameter
+			path: ../Unit/Fixtures/FakeBackendUser.php
+		-
+			identifier: phpunit.mockMethod
+			message: '#checkRecordEditAccess\(\)#'
+			paths:
+				- ../Unit/Service/Content/ContentElementFilterTest.php
+				- ../Unit/Service/Menu/AdditionalDataHandlerTest.php
+		# ComponentFactory exists from TYPO3 14 on, ButtonFactoryUtility falls back to ButtonBar::makeInputButton() on 13.4.
+		-
+			identifier: varTag.nativeType
+			path: ../../Classes/Utility/Compatibility/ButtonFactoryUtility.php
+		-
+			identifier: phpunit.mockMethod
+			message: '#ComponentFactory#'
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+		-
+			identifier: argument.type
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+		# The RequestMiddlewares configuration is an array on 13.4 and an ArrayObject on 14.
+		-
+			identifier: instanceof.alwaysFalse
+			path: ../Functional/Middleware/RequestMiddlewaresTest.php

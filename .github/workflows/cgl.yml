@@ -1,12 +1,17 @@
 name: CGL
 on:
   push:
-    branches:
-      - main
+    branches: [main, 'renovate/**']
   pull_request: ~
+
+permissions: {}
 
 jobs:
   cgl:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@48fcbd0657c3818eac74b9d91dc26c29ad76c5ab # 1.0.0
+    uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
+    permissions:
+      contents: read
     with:
-      extra-lint-scripts: '["sca:tests"]'
+      extra-lint-scripts: '["lint:language", "lint:typoscript"]'
+      sca-typo3-version: '13.4'
+      sca-typo3-script: 'sca:php:typo3-13'

@@ -36,7 +36,7 @@ class ResourceUtilityTest extends TestCase
         $additionalResources = $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS'][Configuration::EXT_KEY]['registerAdditionalFrontendResources'];
 
         self::assertCount(1, $additionalResources);
-        self::assertEquals('unsupported.txt', $additionalResources[0]);
+        self::assertSame('unsupported.txt', $additionalResources[0]);
         self::assertStringEndsWith('.txt', $additionalResources[0]);
         self::assertFalse(str_ends_with($additionalResources[0], '.css'));
         self::assertFalse(str_ends_with($additionalResources[0], '.js'));
@@ -81,7 +81,7 @@ class ResourceUtilityTest extends TestCase
 
         self::assertFalse($reflection->isFinal());
         self::assertFalse($reflection->isAbstract());
-        self::assertEquals(ResourceUtility::class, $reflection->getName());
+        self::assertSame(ResourceUtility::class, $reflection->getName());
     }
 
     public function testGetResourcesMethodSignature(): void
@@ -94,12 +94,12 @@ class ResourceUtilityTest extends TestCase
 
         $attributesParam = $parameters[0];
         $paramType = $attributesParam->getType();
-        self::assertEquals('attributes', $attributesParam->getName());
+        self::assertSame('attributes', $attributesParam->getName());
         self::assertTrue($attributesParam->hasType());
         self::assertInstanceOf(ReflectionNamedType::class, $paramType);
-        self::assertEquals('array', $paramType->getName());
+        self::assertSame('array', $paramType->getName());
         self::assertTrue($attributesParam->isDefaultValueAvailable());
-        self::assertEquals([], $attributesParam->getDefaultValue());
+        self::assertSame([], $attributesParam->getDefaultValue());
     }
 
     public function testGetResourcesMethodReturnType(): void
@@ -110,7 +110,7 @@ class ResourceUtilityTest extends TestCase
 
         self::assertNotNull($returnType);
         self::assertInstanceOf(ReflectionNamedType::class, $returnType);
-        self::assertEquals('array', $returnType->getName());
+        self::assertSame('array', $returnType->getName());
     }
 
     public function testConfigurationHandlesEmptyAdditionalResources(): void

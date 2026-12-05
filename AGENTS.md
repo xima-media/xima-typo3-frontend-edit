@@ -22,8 +22,8 @@ Guidance for coding agents working in this repository.
 - `Resources/`: templates, language files, public assets
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit suites
 - `Tests/Playwright/`: end-to-end tests of the JavaScript integration chain
-- `Tests/CGL/`: separate Composer project with code style and static analysis tools
-- `Documentation/`: TYPO3 documentation source
+- `Tests/CGL/`: isolated Composer project with code style, static analysis and migration tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
+- `Documentation/`: official TYPO3 documentation (RST, rendered into `.Build/docs` with `composer docs` through `docker-compose.yml`). `Documentation-GENERATED-temp/` is a git-ignored leftover of other render tools
 - `.ddev/`: DDEV setup with TYPO3 13 and 14 instances
 
 ## Development commands
@@ -46,7 +46,8 @@ vendor/bin/phpunit --filter <name>
 ```
 
 - Functional tests need `ext-intl`, so run them inside DDEV
-- `test:coverage` sets `XDEBUG_MODE=coverage` and needs a coverage driver
+- `test:coverage` needs a coverage driver (pcov or Xdebug). `ddev composer` always runs with `XDEBUG_MODE=off`
+- Unit tests use `konradmichalik/ttt`, registered as PHPUnit extension in `phpunit.xml`. Set global state (`$GLOBALS`, TCA, environment variables, time) through ttt attributes, not by hand. Both PHPUnit configs fail on warnings and risky tests. Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment
 - E2E tests need an installed TYPO3 instance (`ddev install 13` or `14`):
 
 ```bash
@@ -64,14 +65,24 @@ Tools live in `Tests/CGL/` and run through `ddev cgl` (or `composer cgl`):
 ```bash
 ddev cgl lint                  # composer, editorconfig, language, php, typoscript
 ddev cgl fix
-ddev cgl sca                   # PHPStan level 8, plus sca:tests (ttt rule on Tests/Unit, level 0, baseline)
+ddev cgl sca                   # PHPStan level 8 on Classes, Configuration and tests
+ddev cgl sca:php:typo3-13      # the same against the lowest TYPO3 major (phpstan.typo3-13.neon)
 ddev cgl migration             # Rector
 ddev cgl analyze               # composer-dependency-analyser
 ```
 
 - Individual targets: `lint:php`, `lint:composer`, `lint:editorconfig`, `lint:language`, `lint:typoscript`
-- Config files: `Tests/CGL/phpstan.neon`, `Tests/CGL/phpstan.tests.neon`, `Tests/CGL/.php-cs-fixer.php`, `Tests/CGL/rector.php`
-- Strict types are required
+- Config files: `Tests/CGL/phpstan.neon`, `Tests/CGL/phpstan.typo3-13.neon`, `Tests/CGL/phpstan-baseline.neon`, `Tests/CGL/.php-cs-fixer.php`, `Tests/CGL/rector.php`, `Tests/CGL/composer-dependency-analyser.php`
+- `declare(strict_types=1)` in every PHP file
+- PHP CS Fixer with `konradmichalik/php-cs-fixer-preset` generates the license header, run `ddev composer cgl fix:php`
+- PHPStan with `konradmichalik/phpstan-typo3-preset`, level 8. Exceptions go below the marked line in `phpstan.neon` with a comment, the baseline is for existing code only and must not grow with new code
+- The lock resolves TYPO3 14. CI runs PHPStan a second time against TYPO3 13.4 (`sca-typo3-script` in `cgl.yml`). Code that only exists on one major (`Classes/Utility/Compatibility/`) needs scoped ignores in `phpstan.typo3-13.neon`
+- Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) runs inside `sca`. Usages in tests do not count. Public API that nothing in the repository calls needs `@api`
+- The ttt rule `ttt.directGlobalState` flags direct changes of `$GLOBALS`, `putenv()` and singletons in tests. Use the ttt attribute instead
+- Read the current time from the injected `Context`. `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/`
+- Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
+- Rector migrates to the lowest supported PHP and TYPO3 versions and skips `GeneralUtilityMakeInstanceToConstructorPropertyRector`, `Classes/` keeps its `makeInstance()` calls
+- `composer-dependency-analyser` is the only dependency check. Exceptions in `composer-dependency-analyser.php` carry a comment
 - CI runs the CGL workflow (`.github/workflows/cgl.yml`) on pushes to `main` and on pull requests
 
 ## Git workflow

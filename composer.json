@@ -5,7 +5,6 @@
 		"GPL-2.0-or-later"
 	],
 	"type": "typo3-cms-extension",
-	"version": "2.7.1",
 	"authors": [
 		{
 			"name": "Konrad Michalik",
@@ -33,14 +32,14 @@
 		"b13/container": "^4.1.2",
 		"composer/class-map-generator": "^1.9.0",
 		"eliashaeussler/version-bumper": "^4.1.3",
-		"konradmichalik/ttt": "^0.8.0",
-		"phpunit/phpcov": "^9.0 || ^10.0 || ^11.0 || ^13.0",
+		"konradmichalik/ttt": "^0.9.0",
+		"phpunit/phpcov": "^10.0.1 || ^11.0.4 || ^12.0 || ^13.1.0",
 		"phpunit/phpunit": "^11.0 || ^12.0 || ^13.0",
 		"psr/event-dispatcher": "^1.0",
 		"typo3/cms-base-distribution": "^13.4 || ^14.0",
 		"typo3/cms-extbase": "^13.4 || ^14.0",
 		"typo3/cms-lowlevel": "^13.4 || ^14.0",
-		"typo3/testing-framework": "^8.0 || ^9.5"
+		"typo3/testing-framework": "^9.5 || ^10.0"
 	},
 	"autoload": {
 		"psr-4": {
@@ -56,8 +55,6 @@
 		"allow-plugins": {
 			"eliashaeussler/version-bumper": true,
 			"ergebnis/composer-normalize": true,
-			"helhum/dotenv-connector": true,
-			"move-elevator/composer-translation-validator": true,
 			"php-http/discovery": true,
 			"typo3/class-alias-loader": true,
 			"typo3/cms-composer-installers": true
@@ -68,17 +65,21 @@
 		"sort-packages": true
 	},
 	"extra": {
-		"konradmichalik/php-cs-fixer-preset": {
-			"copyright": 2024
-		},
 		"typo3/cms": {
+			"Package": {
+				"providesPackages": {}
+			},
 			"cms-package-dir": "{$vendor-dir}/typo3/cms",
 			"extension-key": "xima_typo3_frontend_edit",
+			"version": "2.7.1",
 			"web-dir": "public"
 		}
 	},
 	"scripts": {
 		"post-install-cmd": [
+			"@cgl install"
+		],
+		"post-update-cmd": [
 			"@cgl install"
 		],
 		"cgl": "@composer -d Tests/CGL --",
@@ -95,14 +96,15 @@
 			"@test:functional"
 		],
 		"test:coverage": [
-			"@putenv XDEBUG_MODE=coverage",
 			"@test:coverage:clean",
-			"phpunit -c phpunit.xml",
-			"phpunit -c phpunit.functional.xml",
+			"@test:coverage:unit",
+			"@test:coverage:functional",
 			"@test:coverage:merge"
 		],
-		"test:coverage:clean": "rm -rf .Build/coverage/cov && mkdir -p .Build/coverage/cov",
-		"test:coverage:merge": "phpcov merge --clover .Build/coverage/clover.xml --html .Build/coverage/html --text php://stdout .Build/coverage/cov",
+		"test:coverage:clean": "rm -rf .Build/coverage",
+		"test:coverage:functional": "phpunit -c phpunit.functional.xml --coverage-php .Build/coverage/php/functional.cov",
+		"test:coverage:merge": "phpcov merge --clover .Build/coverage/clover.xml --html .Build/coverage/html --text php://stdout .Build/coverage/php",
+		"test:coverage:unit": "phpunit -c phpunit.xml --coverage-php .Build/coverage/php/unit.cov",
 		"test:functional": "phpunit -c phpunit.functional.xml --no-coverage",
 		"test:unit": "phpunit -c phpunit.xml --no-coverage"
 	}

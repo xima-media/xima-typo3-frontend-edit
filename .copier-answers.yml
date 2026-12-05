@@ -1,0 +1,21 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 0.2.2
+_src_path: git@github.com:konradmichalik/typo3-extension-template.git
+author_email: hej@konradmichalik.dev
+author_name: Konrad Michalik
+category: module
+composer_name: xima/xima-typo3-frontend-edit
+copyright_year: 2024
+description: This extension provides an edit button for editors within frontend content
+    elements.
+extension_key: xima_typo3_frontend_edit
+functional_tests: true
+icon_file: Extension.svg
+php_min: '8.2'
+php_namespace: Xima\XimaTypo3FrontendEdit
+repository_name: xima-typo3-frontend-edit
+ter_publish: true
+title: Frontend Edit
+typo3_constraint: ^13.4 || ^14.0
+typoscript: true
+vendor: xima
