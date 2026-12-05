@@ -5,23 +5,22 @@
 # TYPO3 extension `xima_typo3_frontend_edit`
 
 [![Latest Stable Version](https://typo3-badges.dev/badge/xima_typo3_frontend_edit/version/shields.svg)](https://extensions.typo3.org/extension/xima_typo3_frontend_edit)
-![TYPO3](https://img.shields.io/badge/TYPO3-13.4%20%7C%2014.3-orange.svg)
+[![Supported TYPO3 versions](https://typo3-badges.dev/badge/xima_typo3_frontend_edit/typo3/shields.svg)](https://extensions.typo3.org/extension/xima_typo3_frontend_edit)
 [![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/xima/xima-typo3-frontend-edit/php?logo=php)](https://packagist.org/packages/xima/xima-typo3-frontend-edit)
 [![Coverage](https://img.shields.io/coverallsCoverage/github/xima-media/xima-typo3-frontend-edit?logo=coveralls)](https://coveralls.io/github/xima-media/xima-typo3-frontend-edit)
 [![CGL](https://img.shields.io/github/actions/workflow/status/xima-media/xima-typo3-frontend-edit/cgl.yml?label=cgl&logo=github)](https://github.com/xima-media/xima-typo3-frontend-edit/actions/workflows/cgl.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/xima-media/xima-typo3-frontend-edit/tests.yml?label=tests&logo=github)](https://github.com/xima-media/xima-typo3-frontend-edit/actions/workflows/tests.yml)
 [![License](https://poser.pugx.org/xima/xima-typo3-frontend-edit/license)](LICENSE.md)
 
-Edit, hide, delete, reorder and create TYPO3 content, without leaving the frontend.
-
 </div>
+
+Edit, hide, delete, reorder and create TYPO3 content, without leaving the frontend.
 
 It adds an edit button to every content element, a page-level toolbar, and optional inline editing and drag & drop, all rendered directly on top of the live frontend.
 
 ![Frontend Edit](./Documentation/Images/screenshot.png)
 
-> [!NOTE]
-> **Why?** TYPO3 editors constantly switch between frontend and backend just to find the right content element. This extension removes that context switch: the editing actions appear exactly where the content is displayed.
+TYPO3 editors constantly switch between frontend and backend just to find the right content element. This extension removes that context switch: the editing actions appear exactly where the content is displayed.
 
 ## ✨ Features
 
@@ -43,7 +42,7 @@ It adds an edit button to every content element, a page-level toolbar, and optio
 
 See [Setup requirements & limits](https://docs.typo3.org/p/xima/xima-typo3-frontend-edit/main/en-us/Configuration/SetupRequirementsAndLimits.html) for multi-domain setups, external caches (Varnish/CDN), the content element anchor pattern requirement (and the headless/SPA non-goal), and preview links.
 
-### Supports
+### Compatibility
 
 | **Version** | **TYPO3** | **PHP** |
 |-------------|-----------|---------|
@@ -52,24 +51,32 @@ See [Setup requirements & limits](https://docs.typo3.org/p/xima/xima-typo3-front
 
 ### Composer
 
-[![Packagist](https://img.shields.io/packagist/v/xima/xima-typo3-frontend-edit?label=version&logo=packagist)](https://packagist.org/packages/xima/xima-typo3-frontend-edit)
 [![Packagist Downloads](https://img.shields.io/packagist/dt/xima/xima-typo3-frontend-edit?color=brightgreen)](https://packagist.org/packages/xima/xima-typo3-frontend-edit)
 
-``` bash
+```bash
 composer require xima/xima-typo3-frontend-edit
 ```
 
 ### TER
 
-[![TER version](https://typo3-badges.dev/badge/xima_typo3_frontend_edit/version/shields.svg)](https://extensions.typo3.org/extension/xima_typo3_frontend_edit)
 [![TER downloads](https://typo3-badges.dev/badge/xima_typo3_frontend_edit/downloads/shields.svg)](https://extensions.typo3.org/extension/xima_typo3_frontend_edit)
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/xima_typo3_frontend_edit).
 
-> [!TIP]
-> Nothing showing up? Custom templates need to expose a content element ID (`id="c123"`). The [FAQ](https://docs.typo3.org/p/xima/xima-typo3-frontend-edit/main/en-us/FAQ/Index.html) walks through the six usual causes.
+## 🚀 Quick start
 
-## 📙 Documentation
+1. Add the site set to your site configuration:
+
+   ```yaml
+   dependencies:
+     - xima/xima-typo3-frontend-edit
+   ```
+
+2. Log in to the TYPO3 backend, then open a page of the site in the frontend in the same browser. The toolbar appears in the bottom-right corner, and hovering a content element reveals its edit button.
+
+Nothing showing up? Custom templates need to expose a content element ID (`id="c123"`). The [FAQ](https://docs.typo3.org/p/xima/xima-typo3-frontend-edit/main/en-us/FAQ/Index.html) walks through the six usual causes.
+
+## 📚 Documentation
 
 ![Frontend Edit screencast](./Documentation/Images/intro.gif)
 

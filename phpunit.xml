@@ -5,7 +5,10 @@
          displayDetailsOnTestsThatTriggerNotices="true"
          displayDetailsOnSkippedTests="true"
          bootstrap="vendor/autoload.php"
+         cacheDirectory=".Build/.phpunit.cache"
          colors="true"
+         failOnRisky="true"
+         failOnWarning="true"
 >
     <php>
         <env name="COLUMNS" value="300" />
@@ -14,13 +17,12 @@
         <bootstrap class="KonradMichalik\Ttt\TttExtension"/>
     </extensions>
     <testsuites>
-        <testsuite name="Tests">
+        <testsuite name="Unit">
             <directory>Tests/Unit</directory>
         </testsuite>
     </testsuites>
     <coverage>
         <report>
-            <php outputFile=".Build/coverage/cov/unit.cov"/>
             <clover outputFile=".Build/coverage/clover.xml"/>
             <html outputDirectory=".Build/coverage/html"/>
             <text outputFile="php://stdout" showOnlySummary="true"/>

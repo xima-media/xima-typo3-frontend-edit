@@ -24,44 +24,62 @@ ddev composer install
 
 ```bash
 # All linters
-ddev cgl lint
+ddev composer cgl lint
 
 # Specific linters
-ddev cgl lint:composer
-ddev cgl lint:editorconfig
-ddev cgl lint:language
-ddev cgl lint:php
-ddev cgl lint:typoscript
-ddev cgl lint:yaml
+ddev composer cgl lint:composer
+ddev composer cgl lint:editorconfig
+ddev composer cgl lint:language
+ddev composer cgl lint:php
+ddev composer cgl lint:typoscript
 
 # Fix all CGL issues
-ddev cgl fix
+ddev composer cgl fix
 
 # Fix specific CGL issues
-ddev cgl fix:composer
-ddev cgl fix:editorconfig
-ddev cgl fix:php
+ddev composer cgl fix:composer
+ddev composer cgl fix:editorconfig
+ddev composer cgl fix:php
 ```
 
 ## Run static code analysis
 
 ```bash
 # All static code analyzers
-ddev cgl sca
+ddev composer cgl sca
 
 # Specific static code analyzers
-ddev cgl sca:php
+ddev composer cgl sca:php
+
+# Composer dependency analysis
+ddev composer cgl analyze
+```
+
+## Run migrations
+
+```bash
+# Rector, dry run first
+ddev exec composer -d Tests/CGL migration:rector -- --dry-run
+ddev composer cgl migration
 ```
 
 ## Run tests
 
 ```bash
-# All tests
+# Unit and functional tests
 ddev composer test
 
-# All tests with code coverage
+# Unit tests
+ddev composer test:unit
+
+# Functional tests
+ddev composer test:functional
+
+# Full suite with code coverage
 ddev composer test:coverage
 ```
+
+Functional tests run on SQLite unless `typo3DatabaseDriver` is set in the environment. Code coverage needs a coverage driver (pcov or Xdebug), and `ddev composer` always runs with `XDEBUG_MODE=off`.
 
 ## TYPO3 Setup
 
@@ -72,16 +90,14 @@ For testing the extension, you need to set up the TYPO3 instances.
 ddev install all
 
 # Or install specific TYPO3 versions
-ddev install 11
-ddev install 12
 ddev install 13
+ddev install 14
 
 # Open the overview page
 ddev launch
 
 # Run TYPO3 specific commands
-ddev 12 typo3 cache:flush
-ddev 13 composer install
+ddev 14 typo3 cache:flush
 ddev all typo3 database:updateschema
 ```
 

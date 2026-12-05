@@ -113,7 +113,7 @@ final class ToolRendererMiddlewareTest extends TestCase
     private function createHandler(Response $response): RequestHandlerInterface
     {
         $response->getBody()->write('<html><body></body></html>');
-        $handler = $this->createStub(RequestHandlerInterface::class);
+        $handler = self::createStub(RequestHandlerInterface::class);
         $handler->method('handle')->willReturn($response);
 
         return $handler;

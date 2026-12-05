@@ -23,14 +23,16 @@ $loader->register();
 
 $configuration = new ComposerDependencyAnalyser\Config\Configuration();
 $configuration
-    ->addPathToScan($rootPath.'/Configuration', false)
+    ->addPathsToScan([
+        $rootPath.'/Classes',
+        $rootPath.'/Configuration',
+    ], false)
+    ->addPathsToScan([
+        $rootPath.'/Tests/Unit',
+        $rootPath.'/Tests/Functional',
+    ], true)
     ->addPathsToExclude([
         $rootPath.'/Tests/CGL',
-    ])
-    // AccessCheckResult only exists in TYPO3 v14.2+. The unit test doubles reference
-    // it behind method_exists() guards, so it is legitimately unavailable on v13.
-    ->ignoreUnknownClasses([
-        'TYPO3\CMS\Core\Authentication\AccessCheckResult',
     ])
     // b13/container is a deliberately optional integration: ContainerContextResolver
     // takes a nullable Registry (Configuration/Services.yaml wires it via the Symfony
@@ -39,5 +41,17 @@ $configuration
     // consumer to install EXT:container even when they never use it.
     ->ignoreErrorsOnPackage('b13/container', [ErrorType::DEV_DEPENDENCY_IN_PROD])
 ;
+
+// A freshly generated extension has no classes yet, so nothing in production code uses the core.
+$hasClasses = is_dir($rootPath.'/Classes') && [] !== array_filter(
+    iterator_to_array(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootPath.'/Classes', FilesystemIterator::SKIP_DOTS))),
+    static fn (SplFileInfo $file): bool => 'php' === $file->getExtension(),
+);
+if (!$hasClasses) {
+    $configuration
+        ->ignoreErrorsOnPackage('typo3/cms-core', [ErrorType::UNUSED_DEPENDENCY, ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+        ->disableReportingUnmatchedIgnores()
+    ;
+}
 
 return $configuration;

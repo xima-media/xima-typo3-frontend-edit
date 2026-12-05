@@ -1,16 +1,52 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to an undefined method TYPO3\\CMS\\Core\\Authentication\\BackendUserAuthentication\:\:checkRecordEditAccess\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Class cognitive complexity is 46, keep it under 40$#'
+			identifier: complexity.classLike
 			count: 1
-			path: ../../Classes/Utility/Compatibility/BackendUserUtility.php
+			path: ../../Classes/Controller/AjaxController.php
 
 		-
-			message: '#^Mixed property fetch in a "\$backendUser\-\>checkRecordEditAccess\(\$table, \$record\)\-\>\.\.\." can skip important errors\. Make sure the type is known$#'
-			identifier: typePerfect.noMixedPropertyFetcher
+			message: '#^Class cognitive complexity is 41, keep it under 40$#'
+			identifier: complexity.classLike
 			count: 1
-			path: ../../Classes/Utility/Compatibility/BackendUserUtility.php
+			path: ../../Classes/Repository/ContentElementRepository.php
+
+		-
+			message: '#^Cognitive complexity for "Xima\\XimaTypo3FrontendEdit\\Service\\Content\\ContainerContextResolver\:\:resolve\(\)" is 11, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Service/Content/ContainerContextResolver.php
+
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<non\-empty\-string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../Classes/Service/Content/ContentMoveService.php
+
+		-
+			message: '#^Class cognitive complexity is 43, keep it under 40$#'
+			identifier: complexity.classLike
+			count: 1
+			path: ../../Classes/Service/Content/EmptyColumnService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and TYPO3\\CMS\\Backend\\View\\BackendLayout\\BackendLayout will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../Classes/Service/Content/EmptyColumnService.php
+
+		-
+			message: '#^Cognitive complexity for "Xima\\XimaTypo3FrontendEdit\\Service\\Menu\\ContentElementMenuGenerator\:\:getDropdown\(\)" is 13, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Service/Menu/ContentElementMenuGenerator.php
+
+		-
+			message: '#^Cognitive complexity for "Xima\\XimaTypo3FrontendEdit\\Service\\Ui\\FlashMessageService\:\:collectFromSession\(\)" is 16, keep it under 10$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: ../../Classes/Service/Ui/FlashMessageService.php
 
 		-
 			message: '#^Call to an undefined method object\:\:createInputButton\(\)\.$#'
@@ -19,7 +55,475 @@ parameters:
 			path: ../../Classes/Utility/Compatibility/ButtonFactoryUtility.php
 
 		-
-			message: '#^PHPDoc tag @var with type class\-string is not subtype of native type ''TYPO3\\\\CMS\\\\Backend…''\.$#'
-			identifier: varTag.nativeType
+			message: '#^Parameter \#2 \$body of method Xima\\XimaTypo3FrontendEdit\\Tests\\Functional\\Controller\\AjaxControllerRecordAccessTest\:\:request\(\) expects array\<string, mixed\>, array\<int, array\<int, array\<string, int\|string\|null\>\>\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../Functional/Controller/AjaxControllerRecordAccessTest.php
+
+		-
+			message: '#^Provide more specific return type "TYPO3\\CMS\\Core\\Http\\ServerRequest" over abstract one$#'
+			identifier: typePerfect.narrowReturnObjectType
+			count: 4
+			path: ../Functional/Controller/AjaxControllerTest.php
+
+		-
+			message: '#^Instanceof between ArrayObject and ArrayObject will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
 			count: 1
-			path: ../../Classes/Utility/Compatibility/ButtonFactoryUtility.php
+			path: ../Functional/Middleware/RequestMiddlewaresTest.php
+
+		-
+			message: '#^Provide more specific return type "TYPO3\\CMS\\Core\\Http\\ServerRequest" over abstract one$#'
+			identifier: typePerfect.narrowReturnObjectType
+			count: 1
+			path: ../Functional/Middleware/ToolRendererMiddlewareTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotEmpty\(\) with ''disabled'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotEmpty\(\) with ''frontendEditDisabled'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotEmpty\(\) with ''tx…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNotEmpty\(\) with ''xima_typo3_frontend…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''disabled'' and ''disabled'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''frontendEditDisabled'' and ''frontendEditDisabled'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''tx…'' and ''tx…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''xima_typo3_frontend…'' and ''xima_typo3_frontend…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/ConfigurationTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 4 and array\{Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Divider, Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Info, Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Link, Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Menu\} will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Enumerations/ButtonTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsString\(\) with ''divider''\|''info''\|''link''\|''menu'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Enumerations/ButtonTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertNull\(\) with null will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 3
+			path: ../Unit/Enumerations/ButtonTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Divider and Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Divider will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Enumerations/ButtonTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Info and Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Info will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Enumerations/ButtonTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Link and Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Link will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Enumerations/ButtonTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Menu and Xima\\XimaTypo3FrontendEdit\\Enumerations\\ButtonType\:\:Menu will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Enumerations/ButtonTypeTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''xima_typo3_frontend…'' and ''xima_typo3_frontend…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Event/FrontendEditDataEnrichmentEventTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''xima_typo3_frontend…'' and ''xima_typo3_frontend…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Event/FrontendEditDropdownModifyEventTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''xima_typo3_frontend…'' and ''xima_typo3_frontend…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Event/FrontendEditPageDropdownModifyEventTest.php
+
+		-
+			message: '#^Call to an undefined method TYPO3\\CMS\\Backend\\Template\\Components\\Buttons\\ButtonInterface\:\:getName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+
+		-
+			message: '#^Cannot call method getNumberOfParameters\(\) on ReflectionMethod\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''LANG''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_REQUEST''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 2
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:setSingletonInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/ModifyButtonBarEventListenerTest.php
+
+		-
+			message: '#^Call to an undefined method TYPO3\\CMS\\Core\\Page\\PageRenderer\:\:expects\(\)\.$#'
+			identifier: method.notFound
+			count: 5
+			path: ../Unit/EventListener/PageLayoutScrollEventListenerTest.php
+
+		-
+			message: '#^Cannot call method getNumberOfParameters\(\) on ReflectionMethod\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../Unit/EventListener/PageLayoutScrollEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TYPO3_REQUEST''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/PageLayoutScrollEventListenerTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:setSingletonInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/EventListener/PageLayoutScrollEventListenerTest.php
+
+		-
+			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeBackendUser\:\:calcPerms\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../Unit/Fixtures/FakeBackendUser.php
+
+		-
+			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeBackendUser\:\:checkRecordEditAccess\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../Unit/Fixtures/FakeBackendUser.php
+
+		-
+			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeBackendUser\:\:getTSConfig\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../Unit/Fixtures/FakeBackendUser.php
+
+		-
+			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeBackendUser\:\:recordEditAccessInternals\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../Unit/Fixtures/FakeBackendUser.php
+
+		-
+			message: '#^Out of 872 possible return types, only 871 \- 99\.8 %% actually have it\. Add more return types to get over 100 %%$#'
+			identifier: typeCoverage.returnTypeCoverage
+			count: 1
+			path: ../Unit/Fixtures/FakeBackendUser.php
+
+		-
+			message: '#^Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeBackendUser\:\:__construct\(\) does not call parent constructor from TYPO3\\CMS\\Core\\Authentication\\BackendUserAuthentication\.$#'
+			identifier: constructor.missingParentCall
+			count: 1
+			path: ../Unit/Fixtures/FakeBackendUser.php
+
+		-
+			message: '#^Casting to string something that''s already string\.$#'
+			identifier: cast.useless
+			count: 1
+			path: ../Unit/Fixtures/FakeLanguageService.php
+
+		-
+			message: '#^Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeLanguageService\:\:__construct\(\) does not call parent constructor from TYPO3\\CMS\\Core\\Localization\\LanguageService\.$#'
+			identifier: constructor.missingParentCall
+			count: 1
+			path: ../Unit/Fixtures/FakeLanguageService.php
+
+		-
+			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeUriBuilder\:\:buildUriFromRoute\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../Unit/Fixtures/FakeUriBuilder.php
+
+		-
+			message: '#^Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeUriBuilder\:\:__construct\(\) does not call parent constructor from TYPO3\\CMS\\Backend\\Routing\\UriBuilder\.$#'
+			identifier: constructor.missingParentCall
+			count: 1
+			path: ../Unit/Fixtures/FakeUriBuilder.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''BE_USER''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 4
+			path: ../Unit/Service/Authentication/BackendUserServiceTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TCA''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 2
+			path: ../Unit/Service/Content/ContainerContextResolverTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''TYPO3\\\\CMS\\\\Core\\\\Authentication\\\\BackendUserAuthentication'' and ''checkRecordEditAcce…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Service/Content/ContentElementFilterTest.php
+
+		-
+			message: '#^Provide more specific return type "TYPO3\\CMS\\Core\\Http\\ServerRequest" over abstract one$#'
+			identifier: typePerfect.narrowReturnObjectType
+			count: 1
+			path: ../Unit/Service/Content/ContentElementFilterTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Content/ContentElementFilterTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with arguments ''tx_container_parent'', array\{colPos\: int, tx_container_parent\: int\} and ''tx_container_parent…'' will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Service/Content/ContentMoveServiceTest.php
+
+		-
+			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Service\\Content\\ContentMoveServiceTest\:\:isMovableRejectsOutOfScopeRecords\(\) has parameter \$record with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../Unit/Service/Content/ContentMoveServiceTest.php
+
+		-
+			message: '#^Call to an undefined method TYPO3\\CMS\\Core\\Database\\ConnectionPool\:\:method\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../Unit/Service/Content/EmptyColumnServiceTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TCA''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Content/EmptyColumnServiceTest.php
+
+		-
+			message: '#^Call to an undefined method Xima\\XimaTypo3FrontendEdit\\Service\\Menu\\AbstractMenuGenerator\:\:exposeIsLinkTargetBlank\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: ../Unit/Service/Menu/AbstractMenuGeneratorTest.php
+
+		-
+			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Service\\Menu\\AbstractMenuGeneratorTest\:\:isLinkTargetBlankReturnsExpectedResult\(\) has parameter \$config with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../Unit/Service/Menu/AbstractMenuGeneratorTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''TYPO3\\\\CMS\\\\Core\\\\Authentication\\\\BackendUserAuthentication'' and ''checkRecordEditAcce…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: ../Unit/Service/Menu/AdditionalDataHandlerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''BE_USER''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 2
+			path: ../Unit/Service/Menu/AdditionalDataHandlerTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TCA''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Menu/AdditionalDataHandlerTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 3
+			path: ../Unit/Service/Menu/AdditionalDataHandlerTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with ''element'' and array\{element\: array\<string, mixed\>, menu\: array\<string, mixed\>\} will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Service/Menu/ContentElementMenuGeneratorTest.php
+
+		-
+			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: staticMethod.alreadyNarrowedType
+			count: 1
+			path: ../Unit/Service/Menu/ContentElementMenuGeneratorTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''BE_USER''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Menu/ContentElementMenuGeneratorTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''LANG''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Menu/ContentElementMenuGeneratorTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''TCA''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Menu/ContentElementMenuGeneratorTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Menu/ContentElementMenuGeneratorTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''BE_USER''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Menu/PageMenuGeneratorTest.php
+
+		-
+			message: '#^Using \$_SERVER is forbidden, Use PSR\-7 API instead\.$#'
+			identifier: disallowed.variable
+			count: 7
+			path: ../Unit/Service/Security/ReturnUrlValidatorTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:setSingletonInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Ui/BackendSettingsServiceTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''BE_USER''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 5
+			path: ../Unit/Service/Ui/FlashMessageServiceTest.php
+
+		-
+			message: '#^Argument of an invalid type array\<string, string\>\|null supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: ../Unit/Service/Ui/ResourceRendererServiceTest.php
+
+		-
+			message: '#^Offset ''toolbar_config'' might not exist on array\<string, string\>\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: ../Unit/Service/Ui/ResourceRendererServiceTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, array\<string, string\>\|null given\.$#'
+			identifier: argument.type
+			count: 4
+			path: ../Unit/Service/Ui/ResourceRendererServiceTest.php
+
+		-
+			message: '#^Parameter \#2 \$array of static method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), mixed\>, array\<string, string\>\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: ../Unit/Service/Ui/ResourceRendererServiceTest.php
+
+		-
+			message: '#^Provide more specific return type "TYPO3\\CMS\\Core\\Http\\ServerRequest" over abstract one$#'
+			identifier: typePerfect.narrowReturnObjectType
+			count: 1
+			path: ../Unit/Service/Ui/ResourceRendererServiceTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 2
+			path: ../Unit/Service/Ui/ResourceRendererServiceTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:setSingletonInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Ui/ResourceRendererServiceTest.php
+
+		-
+			message: '#^Call to an undefined method TYPO3\\CMS\\Backend\\Routing\\UriBuilder\:\:method\(\)\.$#'
+			identifier: method.notFound
+			count: 17
+			path: ../Unit/Service/Ui/UrlBuilderServiceTest.php
+
+		-
+			message: '#^Test changes global state directly\: GeneralUtility\:\:setSingletonInstance\(\)\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Service/Ui/UrlBuilderServiceTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''BE_USER''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/ViewHelpers/ColumnTargetViewHelperTest.php
+
+		-
+			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: ../Unit/ViewHelpers/DataViewHelperTest.php
+
+		-
+			message: '#^Test changes global state directly\: \$GLOBALS\[''BE_USER''\] assignment\.$#'
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/ViewHelpers/EditableViewHelperTest.php

@@ -1,7 +1,11 @@
 includes:
 	- %rootDir%/../../konradmichalik/phpstan-typo3-preset/phpstan.neon.dist
+	- %rootDir%/../../phpstan/phpstan-phpunit/extension.neon
+	- %rootDir%/../../phpstan/phpstan-phpunit/rules.neon
 	- %rootDir%/../../shipmonk/dead-code-detector/rules.neon
 	- %rootDir%/../../konradmichalik/phpstan-typo3-dead-code/rules.neon
+	# ttt comes from the root project, its rule flags direct changes of global state in tests
+	- ../../vendor/konradmichalik/ttt/extension.neon
 	- phpstan-baseline.neon
 
 parameters:
@@ -9,12 +13,37 @@ parameters:
 
 	scanDirectories:
 		- ../../vendor
-		- ../../vendor/phpunit/phpunit/src
+	# The dead code detector finds route targets, TCA callbacks and TypoScript through Configuration.
+	# Add ../../ext_localconf.php once it exists, calls from there only count when it is analysed.
 	paths:
 		- ../../Classes
 		- ../../Configuration
 		- ../../ext_localconf.php
-		- ../../Resources
+		- ../../Tests/Unit
+		- ../../Tests/Functional
 
 	excludePaths:
-		- ../../.Build (?)
+		- ../../Tests/Functional/Fixtures/Extensions/*/vendor (?)
+		- ../../Tests/Functional/Fixtures/Extensions/*/ext_emconf.php
+
+	# Members used only by tests count as dead code.
+	shipmonkDeadCode:
+		usageExcluders:
+			tests:
+				enabled: true
+				devPaths:
+					- %currentWorkingDirectory%/../../Tests
+
+	# Project-specific rule exceptions go below this line, each with a comment explaining why.
+
+	ignoreErrors:
+		# The v13 fallback calls the method that TYPO3 14.2 deprecated, behind VersionUtility::is14OrHigher().
+		-
+			identifier: method.deprecated
+			message: '#recordEditAccessInternals\(\)#'
+			path: ../../Classes/Utility/Compatibility/BackendUserUtility.php
+		# The v13 fallback calls the method that TYPO3 14 deprecated, behind VersionUtility::is14OrHigher().
+		-
+			identifier: method.deprecated
+			message: '#makeInputButton\(\)#'
+			path: ../../Classes/Utility/Compatibility/ButtonFactoryUtility.php

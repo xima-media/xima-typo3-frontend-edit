@@ -10,20 +10,21 @@
 		"armin/editorconfig-cli": "^2.2.1",
 		"ergebnis/composer-normalize": "^2.59.0",
 		"helmich/typo3-typoscript-lint": "^3.3.0",
-		"konradmichalik/php-cs-fixer-preset": "^0.3.0",
+		"konradmichalik/php-cs-fixer-preset": "^0.4.0",
 		"konradmichalik/php-doc-block-header-fixer": "^0.5.0",
-		"konradmichalik/phpstan-typo3-dead-code": "^0.1.1",
-		"konradmichalik/phpstan-typo3-preset": "^0.6",
+		"konradmichalik/phpstan-typo3-dead-code": "^0.3.1",
+		"konradmichalik/phpstan-typo3-preset": "^0.7.1",
 		"move-elevator/composer-translation-validator": "^1.8.0",
+		"phpstan/phpstan": "~2.3.7",
 		"phpstan/phpstan-phpunit": "^1.0 || ^2.0",
 		"psr/http-message": "^1.0 || ^2.0",
+		"rector/rector": "^2.9.2",
 		"shipmonk/composer-dependency-analyser": "1.8.4",
-		"ssch/typo3-rector": "^2.10 || ^3.15",
+		"ssch/typo3-rector": "^3.18.0",
 		"typo3/coding-standards": "^0.7 || ^0.8 || ^0.9"
 	},
 	"replace": {
-		"typo3/cms-core": "*",
-		"typo3/cms-extbase": "*"
+		"typo3/cms-core": "*"
 	},
 	"config": {
 		"allow-plugins": {
@@ -62,18 +63,18 @@
 			"@lint:typoscript"
 		],
 		"lint:composer": "@fix:composer --dry-run",
-		"lint:editorconfig": "ec --git-only",
-		"lint:language": "@composer validate-translations ./../../Resources/Private/Language",
+		"lint:editorconfig": "ec --git-only -d ../..",
+		"lint:language": "@composer validate-translations ../../Resources/Private/Language",
 		"lint:php": "@fix:php --dry-run",
+		"lint:typoscript": "typoscript-lint -c typoscript-lint.yml --fail-on-warnings",
 		"migration": [
 			"@migration:rector"
 		],
 		"migration:rector": "rector process -c rector.php",
 		"sca": [
-			"@sca:php",
-			"@sca:tests"
+			"@sca:php"
 		],
 		"sca:php": "phpstan analyse --memory-limit=2G --autoload-file=../../vendor/autoload.php",
-		"sca:tests": "phpstan analyse -c phpstan.tests.neon --memory-limit=2G --autoload-file=../../vendor/autoload.php"
+		"sca:php:typo3-13": "@sca:php --configuration=phpstan.typo3-13.neon"
 	}
 }
