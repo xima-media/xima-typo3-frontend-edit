@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "667443fd07d30d5899fc917ca922ea17",
+    "content-hash": "0cfaa05f2aa609f952f2975e397b6f26",
     "packages": [],
     "packages-dev": [
         {
@@ -1989,16 +1989,16 @@
         },
         {
             "name": "konradmichalik/phpstan-typo3-dead-code",
-            "version": "0.3.1",
+            "version": "0.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/konradmichalik/phpstan-typo3-dead-code.git",
-                "reference": "98e1952a212aed90f18fe722bc5d4759236146d0"
+                "reference": "34f77fc943df826e1ca3557e314b6679cc406fb3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-dead-code/zipball/98e1952a212aed90f18fe722bc5d4759236146d0",
-                "reference": "98e1952a212aed90f18fe722bc5d4759236146d0",
+                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-dead-code/zipball/34f77fc943df826e1ca3557e314b6679cc406fb3",
+                "reference": "34f77fc943df826e1ca3557e314b6679cc406fb3",
                 "shasum": ""
             },
             "require": {
@@ -2053,9 +2053,10 @@
             ],
             "support": {
                 "issues": "https://github.com/konradmichalik/phpstan-typo3-dead-code/issues",
-                "source": "https://github.com/konradmichalik/phpstan-typo3-dead-code/tree/0.3.1"
+                "source": "https://github.com/konradmichalik/phpstan-typo3-dead-code/tree/0.3.2"
             },
-            "time": "2026-11-30T10:04:45+00:00"
+            "time": "2026-12-07T08:23:42+00:00",
+            "published-time": "2026-12-07T08:24:15+00:00"
         },
         {
             "name": "konradmichalik/phpstan-typo3-preset",
@@ -3883,16 +3884,16 @@
         },
         {
             "name": "rector/rector",
-            "version": "2.9.3",
+            "version": "2.9.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/rectorphp/rector.git",
-                "reference": "46b7a6fc58f6ee2a297fd30ef539f8c0c45aaa22"
+                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/rectorphp/rector/zipball/46b7a6fc58f6ee2a297fd30ef539f8c0c45aaa22",
-                "reference": "46b7a6fc58f6ee2a297fd30ef539f8c0c45aaa22",
+                "url": "https://api.github.com/repos/rectorphp/rector/zipball/7c28bf98472657d5ab645fcaeea680917727fd28",
+                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28",
                 "shasum": ""
             },
             "require": {
@@ -3929,7 +3930,7 @@
             ],
             "support": {
                 "issues": "https://github.com/rectorphp/rector/issues",
-                "source": "https://github.com/rectorphp/rector/tree/2.9.3"
+                "source": "https://github.com/rectorphp/rector/tree/2.9.4"
             },
             "funding": [
                 {
@@ -3937,7 +3938,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T16:49:31+00:00"
+            "time": "2026-12-07T22:25:11+00:00",
+            "published-time": "2026-12-07T22:25:17+00:00"
         },
         {
             "name": "saschaegerer/phpstan-typo3",
@@ -4231,7 +4233,8 @@
                 "issues": "https://github.com/shipmonk-rnd/dead-code-detector/issues",
                 "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.5.0"
             },
-            "time": "2026-12-02T15:54:57+00:00"
+            "time": "2026-12-02T15:54:57+00:00",
+            "published-time": "2026-12-03T09:15:42+00:00"
         },
         {
             "name": "spaze/phpstan-disallowed-calls",
@@ -4805,7 +4808,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00"
+            "time": "2026-09-16T14:15:10+00:00",
+            "published-time": "2026-11-04T11:25:34+00:00"
         },
         {
             "name": "symfony/event-dispatcher",
@@ -5351,7 +5355,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00"
+            "time": "2026-04-10T16:19:22+00:00",
+            "published-time": "2026-04-26T14:44:50+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -7020,7 +7025,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:07:44+00:00"
+            "time": "2026-11-27T13:07:44+00:00",
+            "published-time": "2026-11-27T14:41:42+00:00"
         },
         {
             "name": "tomasvotruba/cognitive-complexity",
@@ -7406,5 +7412,5 @@
     "platform-overrides": {
         "php": "8.2"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
