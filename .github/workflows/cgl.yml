@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   cgl:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@1ce0ff7e51a7af0c5f48741474d1c64eb5ebd2e4 # 1.3.0
+    uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@394d63f6cb2a12efb5c52be1b8991164573108f9 # 1.4.0
     permissions:
       contents: read
     with:
