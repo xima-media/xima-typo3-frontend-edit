@@ -1,0 +1,6 @@
+# Read by move-elevator/typo3-translation-validator, see .github/workflows/translations.yml
+orphans:
+  # Key globs that no scanner can resolve. Every entry needs a comment.
+  suppressions:
+    # Placeholder key from the template, nothing references it
+    - 'extension.title'
