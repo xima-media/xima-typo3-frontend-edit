@@ -271,12 +271,6 @@ parameters:
 			path: ../Unit/Fixtures/FakeBackendUser.php
 
 		-
-			message: '#^Out of 872 possible return types, only 871 \- 99\.8 %% actually have it\. Add more return types to get over 100 %%$#'
-			identifier: typeCoverage.returnTypeCoverage
-			count: 1
-			path: ../Unit/Fixtures/FakeBackendUser.php
-
-		-
 			message: '#^Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeBackendUser\:\:__construct\(\) does not call parent constructor from TYPO3\\CMS\\Core\\Authentication\\BackendUserAuthentication\.$#'
 			identifier: constructor.missingParentCall
 			count: 1
