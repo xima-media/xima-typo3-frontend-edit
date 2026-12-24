@@ -105,6 +105,9 @@
 			<trans-unit id="notification.contentCreated">
 				<source>Content element created</source>
 			</trans-unit>
+			<trans-unit id="notification.hideError">
+				<source>Could not hide the content element</source>
+			</trans-unit>
 			<trans-unit id="modal.expand">
 				<source>Open in backend</source>
 			</trans-unit>
