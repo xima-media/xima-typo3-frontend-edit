@@ -387,7 +387,7 @@ parameters:
 		-
 			message: '#^Test changes global state directly\: GeneralUtility\:\:addInstance\(\)\.$#'
 			identifier: ttt.directGlobalState
-			count: 3
+			count: 2
 			path: ../Unit/Service/Menu/AdditionalDataHandlerTest.php
 
 		-

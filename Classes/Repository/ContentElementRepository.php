@@ -141,37 +141,6 @@ final readonly class ContentElementRepository
     }
 
     /**
-     * @return array<string, mixed>|false
-     *
-     * @throws \Doctrine\DBAL\Exception
-     */
-    public function getTranslatedRecord(
-        string $table,
-        int $parentUid,
-        int $languageUid,
-    ): array|false {
-        $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
-
-        $parentField = $GLOBALS['TCA'][$table]['ctrl']['transOrigPointerField'] ?? 'l10n_parent';
-
-        return $queryBuilder
-            ->select('*')
-            ->from($table)
-            ->where(
-                $queryBuilder->expr()->eq(
-                    $parentField,
-                    $queryBuilder->createNamedParameter($parentUid, Connection::PARAM_INT),
-                ),
-                $queryBuilder->expr()->eq(
-                    'sys_language_uid',
-                    $queryBuilder->createNamedParameter($languageUid, Connection::PARAM_INT),
-                ),
-            )
-            ->executeQuery()
-            ->fetchAssociative();
-    }
-
-    /**
      * Batch counterpart of BackendUtility::getRecord(): hidden records are included,
      * deleted ones are not.
      *
@@ -206,7 +175,7 @@ final readonly class ContentElementRepository
     }
 
     /**
-     * Batch counterpart of getTranslatedRecord().
+     * Translations of the given default language records.
      *
      * @param array<int, int> $parentUids
      *
