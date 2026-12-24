@@ -300,6 +300,48 @@
   };
 
   /**
+   * State-changing menu actions (tce_db) are rendered as buttons and sent via
+   * POST, so link prefetching or speculation rules can never trigger them.
+   */
+  const PostAction = {
+    init() {
+      document.addEventListener('click', (e) => {
+        const button = e.target.closest('.frontend-edit__dropdown button.hide');
+        if (!button?.dataset.actionUrl) return;
+
+        Dropdown.closeAll();
+        // DataHandler errors still count as success here: tce_db redirects
+        // anyway and Notification renders them as flash messages after the reload.
+        this.send(button.dataset.actionUrl).then((succeeded) => {
+          if (succeeded) {
+            window.location.reload();
+            return;
+          }
+          const labels = window.FRONTEND_EDIT_NOTIFICATION_LABELS || {};
+          Notification.show({ title: labels.hideError || 'Could not hide the content element', message: '', severity: 'error' });
+        });
+      });
+    },
+
+    /**
+     * Moves the query parameters (including the route token) into the request
+     * body, tce_db reads both. Resolves to whether the request succeeded.
+     */
+    send(url) {
+      const target = new URL(url, window.location.href);
+      const body = new URLSearchParams(target.search);
+      return fetch(target.origin + target.pathname, {
+        method: 'POST',
+        body,
+        credentials: 'include',
+        redirect: 'manual',
+      })
+        .then((response) => response.type === 'opaqueredirect' || response.ok)
+        .catch(() => false);
+    }
+  };
+
+  /**
    * Delete Handler - Confirmation dialog + fetch-based deletion
    * Labels are provided by ResourceRendererService via window.FRONTEND_EDIT_DELETE_LABELS
    */
@@ -310,20 +352,19 @@
 
     init() {
       document.addEventListener('click', (e) => {
-        const link = e.target.closest('.frontend-edit__dropdown a.delete');
-        if (!link?.href) return;
+        const button = e.target.closest('.frontend-edit__dropdown button.delete');
+        if (!button?.dataset.actionUrl) return;
 
-        e.preventDefault();
         e.stopPropagation();
         Dropdown.closeAll();
 
         // Read record info from data attributes (set in createDropdown)
-        const recordTitle = link.dataset.recordTitle || '';
-        const table = link.dataset.recordTable || 'tt_content';
-        const uid = link.dataset.recordUid || '';
+        const recordTitle = button.dataset.recordTitle || '';
+        const table = button.dataset.recordTable || 'tt_content';
+        const uid = button.dataset.recordUid || '';
 
         this.confirm(uid, table, recordTitle).then((confirmed) => {
-          if (confirmed) this.execute(link.href);
+          if (confirmed) this.execute(button.dataset.actionUrl);
         });
       });
     },
@@ -411,17 +452,14 @@
 
     execute(url) {
       const l = this.labels();
-      fetch(url, { method: 'GET', credentials: 'include', redirect: 'manual' })
-        .then((response) => {
-          if (response.type === 'opaqueredirect' || response.ok) {
+      PostAction.send(url)
+        .then((succeeded) => {
+          if (succeeded) {
             Notification.show({ title: l.success || 'Record deleted', message: l.successMessage || '', severity: 'ok' });
             setTimeout(() => window.location.reload(), 1500);
           } else {
             Notification.show({ title: l.error || 'Could not delete the record', message: '', severity: 'error' });
           }
-        })
-        .catch(() => {
-          Notification.show({ title: l.error || 'Could not delete the record', message: '', severity: 'error' });
         });
     }
   };
@@ -1265,9 +1303,15 @@
       for (const [name, action] of Object.entries(contentElement.menu.children)) {
         if (skipActions.includes(name)) continue;
 
-        const el = document.createElement(action.type === 'link' ? 'a' : 'div');
+        const isPostAction = action.type === 'link' && (name === 'hide' || name === 'delete');
+        const el = document.createElement(isPostAction ? 'button' : (action.type === 'link' ? 'a' : 'div'));
 
-        if (action.type === 'link') {
+        if (isPostAction) {
+          el.type = 'button';
+          if (action.url && this.isValidUrl(action.url)) {
+            el.dataset.actionUrl = action.url;
+          }
+        } else if (action.type === 'link') {
           if (action.url && this.isValidUrl(action.url)) {
             el.href = action.url;
           }
@@ -1302,7 +1346,7 @@
           el.classList.add(safeName);
         }
 
-        // Store record title on delete link for the confirmation dialog
+        // Store record title on the delete button for the confirmation dialog
         if (name === 'delete' && action.type === 'link') {
           const recordTitle = (contentElement.element?.header || '').replace(/<[^>]*>/g, '');
           el.dataset.recordTitle = recordTitle;
@@ -2465,6 +2509,7 @@
           Renderer.renderRecords(response.records || {});
           ColumnTargetRenderer.render(response.columnTargets || []);
           Dropdown.setupGlobalHandler();
+          PostAction.init();
           DeleteHandler.init();
           DragReorder.init();
         }

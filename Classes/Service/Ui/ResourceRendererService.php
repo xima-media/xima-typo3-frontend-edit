@@ -159,6 +159,7 @@ final readonly class ResourceRendererService
         ], \JSON_HEX_TAG | \JSON_HEX_AMP) ?: '{}';
         $notificationLabels = json_encode([
             'contentCreated' => $this->translate('notification.contentCreated', 'Content element created'),
+            'hideError' => $this->translate('notification.hideError', 'Could not hide the content element'),
         ], \JSON_HEX_TAG | \JSON_HEX_AMP) ?: '{}';
         $modalLabels = json_encode([
             'expand' => $this->translate('modal.expand', 'Open in backend'),
