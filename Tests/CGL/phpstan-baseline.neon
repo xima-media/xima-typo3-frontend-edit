@@ -55,12 +55,6 @@ parameters:
 			path: ../../Classes/Utility/Compatibility/ButtonFactoryUtility.php
 
 		-
-			message: '#^Parameter \#2 \$body of method Xima\\XimaTypo3FrontendEdit\\Tests\\Functional\\Controller\\AjaxControllerRecordAccessTest\:\:request\(\) expects array\<string, mixed\>, array\<int, array\<int, array\<string, int\|string\|null\>\>\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: ../Functional/Controller/AjaxControllerRecordAccessTest.php
-
-		-
 			message: '#^Provide more specific return type "TYPO3\\CMS\\Core\\Http\\ServerRequest" over abstract one$#'
 			identifier: typePerfect.narrowReturnObjectType
 			count: 4
