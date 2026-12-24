@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Xima\XimaTypo3FrontendEdit\Service\Menu;
 
 use Doctrine\DBAL\Exception;
-use TYPO3\CMS\Backend\Utility\BackendUtility;
 use Xima\XimaTypo3FrontendEdit\Configuration;
 use Xima\XimaTypo3FrontendEdit\Enumerations\ButtonType;
 use Xima\XimaTypo3FrontendEdit\Repository\ContentElementRepository;
@@ -23,8 +22,13 @@ use Xima\XimaTypo3FrontendEdit\Service\Ui\{IconService, UrlBuilderService};
 use Xima\XimaTypo3FrontendEdit\Template\Component\Button;
 use Xima\XimaTypo3FrontendEdit\Utility\StringUtility;
 
+use function array_column;
+use function array_filter;
 use function array_key_exists;
+use function array_keys;
 use function array_slice;
+use function array_unique;
+use function array_values;
 use function in_array;
 use function is_array;
 use function is_int;
@@ -32,6 +36,8 @@ use function is_string;
 
 /**
  * AdditionalDataHandler.
+ *
+ * @phpstan-type DataRecordLookup array{editable: array<string, array<int, array<string, mixed>>>, translated: array<string, array<int, array<string, mixed>>>}
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  * @license GPL-2.0-or-later
@@ -64,18 +70,66 @@ final readonly class AdditionalDataHandler
 
         $this->addDataDivider($button);
 
+        $entries = [];
         foreach (array_slice($dataEntries, 0, self::MAX_ENTRIES, true) as $key => $dataEntry) {
             if (!is_array($dataEntry) || !$this->isValidDataEntry($dataEntry)) {
                 continue;
             }
 
-            $recordUid = $this->resolveRecordUid($dataEntry, $languageUid);
+            $reference = $this->extractRecordReference($dataEntry);
+            if (null !== $reference) {
+                $entries[$key] = ['data' => $dataEntry, 'reference' => $reference];
+            }
+        }
+
+        $records = $this->loadRecords(array_column($entries, 'reference'), $languageUid);
+
+        foreach ($entries as $key => ['data' => $dataEntry, 'reference' => $reference]) {
+            $recordUid = $this->resolveRecordUid($reference, $records, $languageUid);
             if (null === $recordUid) {
                 continue;
             }
 
             $this->addDataButton($button, $dataEntry, $recordUid, $contentElementConfig, $languageUid, $returnUrlAnchor, $key);
         }
+    }
+
+    /**
+     * One query per table for the records and one for their translations, instead of
+     * one or two queries per entry. Only records the user may edit are kept, and only
+     * their translations are looked up.
+     *
+     * @param list<array{table: string, uid: int}> $references
+     *
+     * @return DataRecordLookup
+     *
+     * @throws Exception
+     */
+    private function loadRecords(array $references, int $languageUid): array
+    {
+        $uidsByTable = [];
+        foreach ($references as $reference) {
+            $uidsByTable[$reference['table']][] = $reference['uid'];
+        }
+
+        $records = ['editable' => [], 'translated' => []];
+        foreach ($uidsByTable as $table => $uids) {
+            // Check access on the loaded rows: the entries come from the browser, so their
+            // editlock and language values must not decide anything.
+            $editable = array_filter(
+                $this->contentElementRepository->fetchRecordsByUids($table, array_values(array_unique($uids))),
+                fn (array $record): bool => $this->backendUserService->hasRecordEditAccess($table, $record),
+            );
+            $untranslatedUids = array_keys(array_filter(
+                $editable,
+                fn (array $record): bool => $this->needsTranslation($record, $languageUid),
+            ));
+
+            $records['editable'][$table] = $editable;
+            $records['translated'][$table] = $this->contentElementRepository->getTranslatedRecords($table, $untranslatedUids, $languageUid);
+        }
+
+        return $records;
     }
 
     private function addDataDivider(Button $button): void
@@ -180,48 +234,30 @@ final readonly class AdditionalDataHandler
     }
 
     /**
-     * @param array<string, mixed> $dataEntry
-     *
-     * @throws Exception
+     * @param array{table: string, uid: int} $reference
+     * @param DataRecordLookup               $records
      */
-    private function resolveRecordUid(array $dataEntry, int $languageUid): ?int
+    private function resolveRecordUid(array $reference, array $records, int $languageUid): ?int
     {
-        $reference = $this->extractRecordReference($dataEntry);
-        if (null === $reference) {
-            return null;
-        }
-
         ['table' => $table, 'uid' => $recordUid] = $reference;
-        $record = BackendUtility::getRecord($table, $recordUid);
-
-        // Check access on the loaded row: the entry comes from the browser, so its
-        // editlock and language values must not decide anything.
-        if (null === $record || !$this->backendUserService->hasRecordEditAccess($table, $record)) {
+        $record = $records['editable'][$table][$recordUid] ?? null;
+        if (null === $record) {
             return null;
         }
 
-        // Check if record needs translation
-        if ($this->needsTranslation($record, $languageUid)) {
-            $translatedRecord = $this->contentElementRepository->getTranslatedRecord(
-                $table,
-                $recordUid,
-                $languageUid,
-            );
-
-            if (!is_array($translatedRecord)) {
-                return null;
-            }
-
-            // The access check above applied to the parent record; re-check it on the
-            // resolved translation before its uid is turned into an edit link.
-            if (!$this->backendUserService->hasRecordEditAccess($table, $translatedRecord)) {
-                return null;
-            }
-
-            return $translatedRecord['uid'];
+        if (!$this->needsTranslation($record, $languageUid)) {
+            return $recordUid;
         }
 
-        return $recordUid;
+        $translatedRecord = $records['translated'][$table][$recordUid] ?? null;
+
+        // The access check above applied to the parent record; re-check it on the
+        // resolved translation before its uid is turned into an edit link.
+        if (null === $translatedRecord || !$this->backendUserService->hasRecordEditAccess($table, $translatedRecord)) {
+            return null;
+        }
+
+        return (int) $translatedRecord['uid'];
     }
 
     /**
