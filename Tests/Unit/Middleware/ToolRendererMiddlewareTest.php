@@ -19,14 +19,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionClass;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Exception;
 use TYPO3\CMS\Core\Http\{Response, ServerRequest};
 use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\SiteFinder;
+use Xima\XimaTypo3FrontendEdit\Configuration;
 use Xima\XimaTypo3FrontendEdit\Middleware\ToolRendererMiddleware;
 use Xima\XimaTypo3FrontendEdit\Service\Authentication\BackendUserService;
 use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
 use Xima\XimaTypo3FrontendEdit\Service\Ui\{FlashMessageService, ResourceRendererService};
-use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeBackendUser;
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\{FakeBackendUser, FakeSetRegistry};
 
 /**
  * ToolRendererMiddlewareTest.
@@ -93,7 +96,7 @@ final class ToolRendererMiddlewareTest extends TestCase
     {
         return new ToolRendererMiddleware(
             (new ReflectionClass(ResourceRendererService::class))->newInstanceWithoutConstructor(),
-            (new ReflectionClass(SettingsService::class))->newInstanceWithoutConstructor(),
+            new SettingsService(self::createStub(ExtensionConfiguration::class), self::createStub(SiteFinder::class), new FakeSetRegistry()),
             (new ReflectionClass(FlashMessageService::class))->newInstanceWithoutConstructor(),
             new BackendUserService(),
         );
@@ -103,6 +106,7 @@ final class ToolRendererMiddlewareTest extends TestCase
     {
         $site = new Site('test', 1, [
             'base' => 'https://example.com/',
+            'dependencies' => [Configuration::SITE_SET],
             'settings' => ['frontendEdit' => ['enabled' => true, 'enableFlashMessages' => false]],
         ]);
         $request = (new ServerRequest('https://example.com/', 'GET'))->withAttribute('site', $site);

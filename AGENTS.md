@@ -17,7 +17,8 @@ Guidance for coding agents working in this repository.
 - `Classes/Service/`: menu generators and button builders, `SettingsService`, `BackendUserService`, `UrlBuilderService`, `IconService`, `FlashMessageService`, `ResourceRendererService`, `Content/ContentMoveService`
 - `Classes/Event/`: PSR-14 events `FrontendEditDropdownModifyEvent` and `FrontendEditPageDropdownModifyEvent`
 - `Classes/EventListener/ContentElementMarkerEventListener.php`: wraps rendered `tt_content` records in HTML comment markers for the site setting `frontendEdit.markerBasedDetection`. The TypoScript condition in `Configuration/Sets/XimaTypo3FrontendEdit/setup.typoscript` gates it, so backend users get their own page cache entries. The listener itself must never check the backend user
-- `Classes/EventListener/`, `Classes/Repository/`, `Classes/Enumerations/`, `Classes/Template/`, `Classes/Utility/`, `Classes/ViewHelpers/`
+- `Classes/ViewHelpers/`: `xfe:editable`, `xfe:data`, `xfe:columnTarget`. Their output lands in the page cache, so each one checks `SettingsService::isEnabledInRenderingContext()`: frontend edit is only on when the site includes the site set, which also ships the TypoScript condition that splits the page cache for backend users
+- `Classes/EventListener/`, `Classes/Repository/`, `Classes/Enumerations/`, `Classes/Template/`, `Classes/Utility/`
 - `Configuration/`: `RequestMiddlewares.php`, `JavaScriptModules.php`, `Sets/XimaTypo3FrontendEdit/`
 - `Resources/`: templates, language files, public assets
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit suites

@@ -18,6 +18,7 @@ use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
 use Psr\Http\Server\RequestHandlerInterface;
 use TYPO3\CMS\Core\Http\{HtmlResponse, ServerRequest};
 use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\SiteSettingsFactory;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 use Xima\XimaTypo3FrontendEdit\Middleware\ToolRendererMiddleware;
 
@@ -63,6 +64,36 @@ final class ToolRendererMiddlewareTest extends FunctionalTestCase
         );
 
         self::assertSame(self::HTML, $this->readBody($response));
+    }
+
+    #[Test]
+    public function processReturnsUnchangedResponseWhenSiteSetIsNotIncluded(): void
+    {
+        $this->setUpBackendUser(1);
+        // settings.yaml keeps the value without the set, the page cache split does not exist then
+        $site = new Site('test', 1, ['base' => 'https://example.com/', 'settings' => ['frontendEdit' => ['enabled' => true]]]);
+
+        $response = $this->subject->process(
+            (new ServerRequest('https://example.com/', 'GET'))->withAttribute('site', $site),
+            $this->createHandler(),
+        );
+
+        self::assertSame(self::HTML, $this->readBody($response));
+    }
+
+    #[Test]
+    public function processInjectsResourcesWithTheDefaultsOfTheSiteSet(): void
+    {
+        $this->setUpBackendUser(1);
+        $settings = $this->get(SiteSettingsFactory::class)->composeSettings([], ['xima/xima-typo3-frontend-edit']);
+        $site = new Site('test', 1, ['base' => 'https://example.com/', 'dependencies' => ['xima/xima-typo3-frontend-edit']], $settings);
+
+        $response = $this->subject->process(
+            (new ServerRequest('https://example.com/', 'GET'))->withAttribute('site', $site),
+            $this->createHandler(),
+        );
+
+        self::assertNotSame(self::HTML, $this->readBody($response));
     }
 
     #[Test]
@@ -150,6 +181,7 @@ final class ToolRendererMiddlewareTest extends FunctionalTestCase
     {
         $site = new Site('test', 1, [
             'base' => 'https://example.com/',
+            'dependencies' => ['xima/xima-typo3-frontend-edit'],
             'settings' => [
                 'frontendEdit' => [
                     'enabled' => $enabled,

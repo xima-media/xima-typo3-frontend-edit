@@ -89,7 +89,11 @@ The ViewHelpers ``xfe:editable``, ``xfe:data`` and ``xfe:columnTarget``
 render output for logged-in backend users only. The site set therefore gives
 backend users their own page cache entries, independent of
 :confval:`frontendEdit.markerBasedDetection`. Anonymous visitors never receive
-output produced for an editor.
+output produced for an editor. Without the site set, or with
+:confval:`frontendEdit.enabled` switched off, there are no separate cache
+entries, so the ViewHelpers render nothing at all. The same applies to views
+rendered without a request, for example a ``StandaloneView`` without
+``setRequest()``: the ViewHelpers need the request to find the site.
 
 All backend users share one page cache entry. The ViewHelpers therefore do
 not depend on the personal switch or on :ref:`user-tsconfig`: they render for

@@ -16,8 +16,12 @@ namespace Xima\XimaTypo3FrontendEdit\Tests\Unit\ViewHelpers;
 use KonradMichalik\Ttt\Attribute\WithGlobal;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use Xima\XimaTypo3FrontendEdit\Configuration;
-use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeBackendUser;
+use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\{FakeBackendUser, FrontendEditRenderingContext};
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeSetRegistry;
 use Xima\XimaTypo3FrontendEdit\ViewHelpers\DataViewHelper;
 
 /**
@@ -33,13 +37,36 @@ final class DataViewHelperTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->viewHelper = new DataViewHelper();
+        $this->viewHelper = new DataViewHelper(
+            new SettingsService(self::createStub(ExtensionConfiguration::class), self::createStub(SiteFinder::class), new FakeSetRegistry()),
+        );
+        $this->viewHelper->setRenderingContext(FrontendEditRenderingContext::create(true));
         $this->viewHelper->initializeArguments();
     }
 
     protected function tearDown(): void
     {
         unset($GLOBALS['BE_USER']);
+    }
+
+    /**
+     * Without the site set the page cache is shared with visitors, see #374.
+     */
+    #[Test]
+    #[WithGlobal('BE_USER', new FakeBackendUser())]
+    public function renderReturnsEmptyStringWhenFrontendEditIsDisabledForTheSite(): void
+    {
+        $this->viewHelper->setRenderingContext(FrontendEditRenderingContext::create(false));
+        $this->viewHelper->setArguments([
+            'label' => 'Test',
+            'uid' => 123,
+            'table' => 'tt_content',
+            'url' => null,
+            'icon' => null,
+            'class' => '',
+        ]);
+
+        self::assertSame('', $this->viewHelper->render());
     }
 
     #[Test]

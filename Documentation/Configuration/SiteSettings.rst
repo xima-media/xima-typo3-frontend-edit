@@ -23,7 +23,9 @@ Enable/Disable
     :type: bool
     :Default: true
 
-    Enable or disable the frontend editing functionality for this site.
+    Enable or disable the frontend editing functionality for this site. The
+    default only applies with the :ref:`site set <site-set>` included. Without
+    the set, frontend editing stays off even if this setting is ``true``.
 
     ..  code-block:: yaml
 

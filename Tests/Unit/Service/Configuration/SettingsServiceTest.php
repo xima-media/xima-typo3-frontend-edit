@@ -24,7 +24,10 @@ use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Settings\SettingsInterface;
 use TYPO3\CMS\Core\Site\Entity\{Site, SiteSettings};
 use TYPO3\CMS\Core\Site\SiteFinder;
+use TYPO3Fluid\Fluid\Core\Rendering\RenderingContext;
+use Xima\XimaTypo3FrontendEdit\Configuration;
 use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\{FakeSetRegistry, FrontendEditRenderingContext};
 
 /**
  * SettingsServiceTest.
@@ -41,7 +44,7 @@ final class SettingsServiceTest extends TestCase
         $site = $this->createMock(Site::class);
         $siteFinder = $this->createMock(SiteFinder::class);
         $siteFinder->expects(self::once())->method('getSiteByPageId')->with(7)->willReturn($site);
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $siteFinder);
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $siteFinder, new FakeSetRegistry());
 
         $request = $service->withSiteOfPage(new ServerRequest('https://example.com/'), 7);
 
@@ -53,7 +56,7 @@ final class SettingsServiceTest extends TestCase
     {
         $siteFinder = $this->createMock(SiteFinder::class);
         $siteFinder->method('getSiteByPageId')->willThrowException(new SiteNotFoundException('no site', 1));
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $siteFinder);
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $siteFinder, new FakeSetRegistry());
         $original = new ServerRequest('https://example.com/');
 
         self::assertSame($original, $service->withSiteOfPage($original, 7));
@@ -62,7 +65,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnabledReturnsFalseWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertFalse($service->isEnabled($this->createRequestWithoutSite()));
     }
@@ -70,25 +73,63 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnabledReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.enabled' => false]);
 
         self::assertFalse($service->isEnabled($request));
     }
 
     #[Test]
-    public function isEnabledDefaultsToTrue(): void
+    public function isEnabledReturnsTrueWhenSiteSetIsIncluded(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
-        $request = $this->createRequestWithSettings([]);
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
+        $request = $this->createRequestWithSettings(['frontendEdit.enabled' => true], [Configuration::SITE_SET]);
 
         self::assertTrue($service->isEnabled($request));
     }
 
     #[Test]
+    public function isEnabledReturnsFalseWhenSettingIsMissing(): void
+    {
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
+        $request = $this->createRequestWithSettings([], [Configuration::SITE_SET]);
+
+        self::assertFalse($service->isEnabled($request));
+    }
+
+    /**
+     * settings.yaml keeps the value without the set, but the page cache split only ships with the set.
+     */
+    #[Test]
+    public function isEnabledReturnsFalseWhenSiteSetIsNotIncluded(): void
+    {
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
+        $request = $this->createRequestWithSettings(['frontendEdit.enabled' => true]);
+
+        self::assertFalse($service->isEnabled($request));
+    }
+
+    #[Test]
+    public function isEnabledInRenderingContextReturnsFalseWithoutRequest(): void
+    {
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
+
+        self::assertFalse($service->isEnabledInRenderingContext(new RenderingContext()));
+    }
+
+    #[Test]
+    public function isEnabledInRenderingContextUsesTheRequestOfTheContext(): void
+    {
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
+
+        self::assertTrue($service->isEnabledInRenderingContext(FrontendEditRenderingContext::create(true)));
+        self::assertFalse($service->isEnabledInRenderingContext(FrontendEditRenderingContext::create(false)));
+    }
+
+    #[Test]
     public function getIgnoredPidsReturnsEmptyArrayWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertSame([], $service->getIgnoredPids($this->createRequestWithoutSite()));
     }
@@ -96,7 +137,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredPidsParsesCommaDelimitedString(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.filter.ignorePids' => '1, 2 ,3']);
 
         self::assertSame(['1', '2', '3'], array_values($service->getIgnoredPids($request)));
@@ -105,7 +146,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredPidsReturnsEmptyArrayForEmptyValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.filter.ignorePids' => '']);
 
         self::assertSame([], $service->getIgnoredPids($request));
@@ -114,7 +155,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredPidsFiltersEmptyItems(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.filter.ignorePids' => '1,,2']);
 
         self::assertSame(['1', '2'], array_values($service->getIgnoredPids($request)));
@@ -123,7 +164,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredPidsReturnsEmptyArrayWhenSettingThrows(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithThrowingSettings();
 
         self::assertSame([], $service->getIgnoredPids($request));
@@ -132,7 +173,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredDoktypesReturnsIntegers(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.filter.ignoreDoktypes' => '3,254']);
 
         self::assertSame([3, 254], array_values($service->getIgnoredDoktypes($request)));
@@ -141,7 +182,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredCTypesParsesValues(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.filter.ignoreCTypes' => 'text,html']);
 
         self::assertSame(['text', 'html'], array_values($service->getIgnoredCTypes($request)));
@@ -150,7 +191,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredListTypesParsesValues(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.filter.ignoreListTypes' => 'news_pi1']);
 
         self::assertSame(['news_pi1'], array_values($service->getIgnoredListTypes($request)));
@@ -159,7 +200,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getIgnoredUidsReturnsIntegers(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.filter.ignoreUids' => '5,6']);
 
         self::assertSame([5, 6], array_values($service->getIgnoredUids($request)));
@@ -168,7 +209,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getColorSchemeReturnsAutoWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertSame('auto', $service->getColorScheme($this->createRequestWithoutSite()));
     }
@@ -176,7 +217,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getColorSchemeReturnsValidScheme(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.colorScheme' => 'dark']);
 
         self::assertSame('dark', $service->getColorScheme($request));
@@ -185,7 +226,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getColorSchemeFallsBackToAutoForInvalidValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.colorScheme' => 'neon']);
 
         self::assertSame('auto', $service->getColorScheme($request));
@@ -194,7 +235,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isShowContextMenuReturnsTrueWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertTrue($service->isShowContextMenu($this->createRequestWithoutSite()));
     }
@@ -202,7 +243,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isShowContextMenuReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.showContextMenu' => false]);
 
         self::assertFalse($service->isShowContextMenu($request));
@@ -211,7 +252,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isShowStickyToolbarReturnsTrueWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertTrue($service->isShowStickyToolbar($this->createRequestWithoutSite()));
     }
@@ -219,7 +260,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isShowStickyToolbarReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.showStickyToolbar' => false]);
 
         self::assertFalse($service->isShowStickyToolbar($request));
@@ -228,7 +269,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isShowInsertButtonsReturnsTrueWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertTrue($service->isShowInsertButtons($this->createRequestWithoutSite()));
     }
@@ -236,7 +277,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isShowInsertButtonsReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.showInsertButtons' => false]);
 
         self::assertFalse($service->isShowInsertButtons($request));
@@ -245,7 +286,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getToolbarPositionReturnsDefaultWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertSame('bottom-right', $service->getToolbarPosition($this->createRequestWithoutSite()));
     }
@@ -253,7 +294,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getToolbarPositionReturnsValidPosition(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.toolbarPosition' => 'top-left']);
 
         self::assertSame('top-left', $service->getToolbarPosition($request));
@@ -262,7 +303,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function getToolbarPositionFallsBackForInvalidPosition(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.toolbarPosition' => 'middle']);
 
         self::assertSame('bottom-right', $service->getToolbarPosition($request));
@@ -271,7 +312,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnableOutlineReturnsTrueWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertTrue($service->isEnableOutline($this->createRequestWithoutSite()));
     }
@@ -279,7 +320,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnableOutlineReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.enableOutline' => false]);
 
         self::assertFalse($service->isEnableOutline($request));
@@ -288,7 +329,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnableScrollToElementReturnsTrueWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertTrue($service->isEnableScrollToElement($this->createRequestWithoutSite()));
     }
@@ -296,7 +337,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnableScrollToElementReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.enableScrollToElement' => false]);
 
         self::assertFalse($service->isEnableScrollToElement($request));
@@ -305,7 +346,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isContextualEditingEnabledReturnsFalseWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertFalse($service->isContextualEditingEnabled($this->createRequestWithoutSite()));
     }
@@ -313,7 +354,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isContextualEditingEnabledReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.enableContextualEditing' => true]);
 
         self::assertTrue($service->isContextualEditingEnabled($request));
@@ -322,7 +363,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnableFlashMessagesReturnsTrueWhenNoSite(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertTrue($service->isEnableFlashMessages($this->createRequestWithoutSite()));
     }
@@ -330,7 +371,7 @@ final class SettingsServiceTest extends TestCase
     #[Test]
     public function isEnableFlashMessagesReturnsSettingValue(): void
     {
-        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        $service = new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $request = $this->createRequestWithSettings(['frontendEdit.enableFlashMessages' => false]);
 
         self::assertFalse($service->isEnableFlashMessages($request));
@@ -342,7 +383,7 @@ final class SettingsServiceTest extends TestCase
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willReturn(['frontendDebugMode' => true]);
 
-        $service = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class));
+        $service = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertTrue($service->isFrontendDebugModeEnabled());
     }
@@ -353,7 +394,7 @@ final class SettingsServiceTest extends TestCase
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willReturn([]);
 
-        $service = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class));
+        $service = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertFalse($service->isFrontendDebugModeEnabled());
     }
@@ -364,7 +405,7 @@ final class SettingsServiceTest extends TestCase
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willThrowException(new Exception('boom'));
 
-        $service = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class));
+        $service = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class), new FakeSetRegistry());
 
         self::assertFalse($service->isFrontendDebugModeEnabled());
     }
@@ -379,8 +420,9 @@ final class SettingsServiceTest extends TestCase
 
     /**
      * @param array<string, mixed> $settings
+     * @param list<string>         $sets
      */
-    private function createRequestWithSettings(array $settings): ServerRequestInterface
+    private function createRequestWithSettings(array $settings, array $sets = []): ServerRequestInterface
     {
         $settingsInterface = $this->createMock(SettingsInterface::class);
         $settingsInterface->method('has')->willReturn(false);
@@ -389,6 +431,7 @@ final class SettingsServiceTest extends TestCase
 
         $site = $this->createMock(Site::class);
         $site->method('getSettings')->willReturn($siteSettings);
+        $site->method('getSets')->willReturn($sets);
 
         $request = $this->createMock(ServerRequestInterface::class);
         $request->method('getAttribute')->with('site')->willReturn($site);
