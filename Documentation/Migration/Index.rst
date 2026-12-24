@@ -67,7 +67,10 @@ Quick Migration
 
 2. **Remove** TypoScript configuration for this extension
 
-3. **Add** Site Settings in :file:`config/sites/<identifier>/settings.yaml`:
+3. **Include** the :ref:`site set <site-set>` ``xima/xima-typo3-frontend-edit``.
+   Without it, frontend editing stays off.
+
+4. **Add** Site Settings in :file:`config/sites/<identifier>/settings.yaml`:
 
    .. code-block:: yaml
 
@@ -77,7 +80,7 @@ Quick Migration
           ignorePids: '1,2,3'
           ignoreCTypes: 'html,div'
 
-4. **Clear** all TYPO3 caches
+5. **Clear** all TYPO3 caches
 
 Menu Customization
 ------------------

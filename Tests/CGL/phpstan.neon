@@ -47,3 +47,7 @@ parameters:
 			identifier: method.deprecated
 			message: '#makeInputButton\(\)#'
 			path: ../../Classes/Utility/Compatibility/ButtonFactoryUtility.php
+		# Test fakes replace the service entirely, the parent constructor would need the container.
+		-
+			identifier: constructor.missingParentCall
+			path: ../../Tests/Unit/Fixtures/FakeSetRegistry.php

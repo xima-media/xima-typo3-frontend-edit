@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Xima\XimaTypo3FrontendEdit\Tests\Functional\ViewHelpers;
 
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\View\{ViewFactoryData, ViewFactoryInterface};
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
@@ -72,10 +74,27 @@ final class EditableViewHelperTest extends FunctionalTestCase
         );
     }
 
-    private function render(mixed $record, string $table): string
+    #[Test]
+    public function rendersNothingWhenTheSiteSetIsNotIncluded(): void
     {
+        self::assertSame('<div></div>', $this->render(['uid' => 10], 'tt_content', []));
+    }
+
+    /**
+     * @param list<string> $sets
+     */
+    private function render(mixed $record, string $table, array $sets = ['xima/xima-typo3-frontend-edit']): string
+    {
+        $site = new Site('test', 1, [
+            'base' => 'https://example.com/',
+            'dependencies' => $sets,
+            'settings' => ['frontendEdit' => ['enabled' => true]],
+        ]);
         $view = $this->get(ViewFactoryInterface::class)->create(
-            new ViewFactoryData(templateRootPaths: [__DIR__.'/Fixtures/']),
+            new ViewFactoryData(
+                templateRootPaths: [__DIR__.'/Fixtures/'],
+                request: (new ServerRequest('https://example.com/'))->withAttribute('site', $site),
+            ),
         );
         $view->assignMultiple(['record' => $record, 'table' => $table]);
 

@@ -27,6 +27,7 @@ use TYPO3\CMS\Core\Utility\{GeneralUtility, RootlineUtility};
 use Xima\XimaTypo3FrontendEdit\Repository\ContentElementRepository;
 use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
 use Xima\XimaTypo3FrontendEdit\Service\Content\ContentElementFilter;
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeSetRegistry;
 
 /**
  * ContentElementFilterTest.
@@ -229,7 +230,7 @@ final class ContentElementFilterTest extends TestCase
 
     private function createSettingsService(): SettingsService
     {
-        return new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class));
+        return new SettingsService($this->createMock(ExtensionConfiguration::class), $this->createMock(SiteFinder::class), new FakeSetRegistry());
     }
 
     /**

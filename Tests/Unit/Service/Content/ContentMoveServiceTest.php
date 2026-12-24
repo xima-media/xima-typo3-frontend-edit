@@ -23,6 +23,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 use Xima\XimaTypo3FrontendEdit\Service\Authentication\BackendUserService;
 use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
 use Xima\XimaTypo3FrontendEdit\Service\Content\{ContainerContextResolver, ContentMoveService};
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeSetRegistry;
 
 /**
  * ContentMoveServiceTest.
@@ -42,6 +43,7 @@ final class ContentMoveServiceTest extends TestCase
             new SettingsService(
                 $this->createMock(ExtensionConfiguration::class),
                 $this->createMock(SiteFinder::class),
+                new FakeSetRegistry(),
             ),
             new ContainerContextResolver(
                 new Registry($this->createMock(EventDispatcherInterface::class)),
