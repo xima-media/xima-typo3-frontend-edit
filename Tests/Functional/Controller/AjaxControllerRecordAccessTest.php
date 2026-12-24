@@ -100,6 +100,18 @@ final class AjaxControllerRecordAccessTest extends FunctionalTestCase
         self::assertArrayHasKey('data_0', $payload['contentElements'][10]['menu']['children']);
     }
 
+    /**
+     * xfe:data always sends a list of entries. Anything else from the client must not end in a TypeError.
+     */
+    #[Test]
+    public function scalarAdditionalDataIsIgnored(): void
+    {
+        $payload = $this->request(self::EDITOR, ['_uids' => [10], '10' => 'x']);
+
+        self::assertArrayHasKey(10, $payload['contentElements']);
+        self::assertArrayNotHasKey('div_data', $payload['contentElements'][10]['menu']['children']);
+    }
+
     #[Test]
     public function additionalDataLinkIgnoresPidSuppliedByTheClient(): void
     {
@@ -129,7 +141,7 @@ final class AjaxControllerRecordAccessTest extends FunctionalTestCase
     }
 
     /**
-     * @param array<string, mixed> $body
+     * @param array<int|string, mixed> $body
      *
      * @return array<string, mixed>
      */

@@ -55,12 +55,6 @@ parameters:
 			path: ../../Classes/Utility/Compatibility/ButtonFactoryUtility.php
 
 		-
-			message: '#^Parameter \#2 \$body of method Xima\\XimaTypo3FrontendEdit\\Tests\\Functional\\Controller\\AjaxControllerRecordAccessTest\:\:request\(\) expects array\<string, mixed\>, array\<int, array\<int, array\<string, int\|string\|null\>\>\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: ../Functional/Controller/AjaxControllerRecordAccessTest.php
-
-		-
 			message: '#^Provide more specific return type "TYPO3\\CMS\\Core\\Http\\ServerRequest" over abstract one$#'
 			identifier: typePerfect.narrowReturnObjectType
 			count: 4
@@ -267,12 +261,6 @@ parameters:
 		-
 			message: '#^Method Xima\\XimaTypo3FrontendEdit\\Tests\\Unit\\Fixtures\\FakeBackendUser\:\:recordEditAccessInternals\(\) has parameter \$row with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: ../Unit/Fixtures/FakeBackendUser.php
-
-		-
-			message: '#^Out of 872 possible return types, only 871 \- 99\.8 %% actually have it\. Add more return types to get over 100 %%$#'
-			identifier: typeCoverage.returnTypeCoverage
 			count: 1
 			path: ../Unit/Fixtures/FakeBackendUser.php
 
