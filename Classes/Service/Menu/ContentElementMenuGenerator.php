@@ -317,16 +317,16 @@ final class ContentElementMenuGenerator extends AbstractMenuGenerator
      */
     private function resolveDataUid(array $contentElement, array $data): ?int
     {
-        // Check if data exists for current content element
-        if (array_key_exists($contentElement['uid'], $data) && [] !== $data[$contentElement['uid']]) {
+        // Client-supplied: only a non-empty array of entries counts as additional data
+        if (is_array($data[$contentElement['uid']] ?? null) && [] !== $data[$contentElement['uid']]) {
             return (int) $contentElement['uid'];
         }
 
         // Check if data exists for l10n_source (translation parent)
         if (array_key_exists('l10n_source', $contentElement)
-            && array_key_exists($contentElement['l10n_source'], $data)
-            && [] !== $data[$contentElement['l10n_source']]
-            && 0 !== $contentElement['l10n_source']) {
+            && 0 !== $contentElement['l10n_source']
+            && is_array($data[$contentElement['l10n_source']] ?? null)
+            && [] !== $data[$contentElement['l10n_source']]) {
             return (int) $contentElement['l10n_source'];
         }
 
