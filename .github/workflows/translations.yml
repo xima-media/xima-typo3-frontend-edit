@@ -1,0 +1,13 @@
+name: Translations
+on:
+  push:
+    branches: [main, 'renovate/**']
+  pull_request: ~
+
+permissions: {}
+
+jobs:
+  translations:
+    uses: konradmichalik/reusable-github-actions/.github/workflows/translations.yml@394d63f6cb2a12efb5c52be1b8991164573108f9 # 1.4.0
+    permissions:
+      contents: read
