@@ -99,7 +99,7 @@ final class FakeBackendUser extends BackendUserAuthentication
         return new AccessCheckResult($this->recordEditAccess);
     }
 
-    public function getSessionData($key)
+    public function getSessionData($key): mixed
     {
         return array_key_exists($key, $this->sessionData) ? $this->sessionData[$key] : $this->defaultSessionData;
     }

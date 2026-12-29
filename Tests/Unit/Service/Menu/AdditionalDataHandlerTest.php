@@ -17,6 +17,7 @@ use Doctrine\DBAL\Result;
 use Generator;
 use KonradMichalik\Ttt\Attribute\{WithGlobal, WithSingleton};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -43,6 +44,8 @@ use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\{FakeBackendUser, FakeUriBuil
 #[WithSingleton(UriBuilder::class, new FakeUriBuilder())]
 final class AdditionalDataHandlerTest extends TestCase
 {
+    private (ConnectionPool&MockObject)|null $connectionPool = null;
+
     protected function tearDown(): void
     {
         GeneralUtility::purgeInstances();
@@ -258,18 +261,9 @@ final class AdditionalDataHandlerTest extends TestCase
     #[Test]
     public function handleDataResolvesTranslatedRecord(): void
     {
-        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0]);
+        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0], ['uid' => 99, 'sys_language_uid' => 1, 'l10n_parent' => 5]);
 
-        $repository = new ContentElementRepository(
-            $this->createConnectionPoolReturning(['uid' => 99, 'sys_language_uid' => 1]),
-        );
-
-        $handler = new AdditionalDataHandler(
-            new BackendUserService(),
-            new UrlBuilderService(),
-            new IconService($this->createIconFactory()),
-            $repository,
-        );
+        $handler = $this->createHandler(new BackendUserService());
         $button = $this->createButton();
 
         $entries = [
@@ -298,18 +292,9 @@ final class AdditionalDataHandlerTest extends TestCase
         );
         $GLOBALS['BE_USER'] = $backendUser;
 
-        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0]);
+        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0], ['uid' => 99, 'sys_language_uid' => 1, 'l10n_parent' => 5]);
 
-        $repository = new ContentElementRepository(
-            $this->createConnectionPoolReturning(['uid' => 99, 'sys_language_uid' => 1]),
-        );
-
-        $handler = new AdditionalDataHandler(
-            new BackendUserService(),
-            new UrlBuilderService(),
-            new IconService($this->createIconFactory()),
-            $repository,
-        );
+        $handler = $this->createHandler(new BackendUserService());
         $button = $this->createButton();
 
         $entries = [
@@ -324,18 +309,9 @@ final class AdditionalDataHandlerTest extends TestCase
     #[Test]
     public function handleDataSkipsWhenTranslationMissing(): void
     {
-        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0]);
+        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0], false);
 
-        $repository = new ContentElementRepository(
-            $this->createConnectionPoolReturning(false),
-        );
-
-        $handler = new AdditionalDataHandler(
-            new BackendUserService(),
-            new UrlBuilderService(),
-            new IconService($this->createIconFactory()),
-            $repository,
-        );
+        $handler = $this->createHandler(new BackendUserService());
         $button = $this->createButton();
 
         $entries = [
@@ -451,16 +427,62 @@ final class AdditionalDataHandlerTest extends TestCase
         self::assertArrayNotHasKey('data_50', $button->getChildren());
     }
 
+    #[Test]
+    public function handleDataLoadsAllRecordsOfATableWithOneQuery(): void
+    {
+        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0]);
+        $this->connectionPool = $this->createConnectionPool([
+            ['uid' => 5, 'sys_language_uid' => 0],
+            ['uid' => 6, 'sys_language_uid' => 0],
+        ]);
+        $handler = $this->createHandler(new BackendUserService());
+        $button = $this->createButton();
+
+        $entries = [
+            ['label' => 'First', 'table' => 'pages', 'uid' => 5, 'url' => null, 'icon' => null],
+            ['label' => 'Second', 'table' => 'pages', 'uid' => 6, 'url' => null, 'icon' => null],
+            ['label' => 'Duplicate', 'table' => 'pages', 'uid' => 5, 'url' => null, 'icon' => null],
+        ];
+
+        $this->connectionPool->expects(self::once())->method('getQueryBuilderForTable');
+        $handler->handleData($button, $entries, ['icon' => 'content-text'], 0, '#anchor');
+
+        self::assertSame(['div_data', 'data_0', 'data_1', 'data_2'], array_keys($button->getChildren()));
+    }
+
+    #[Test]
+    public function handleDataLoadsAllTranslationsOfATableWithOneQuery(): void
+    {
+        $this->registerRecordLookup(['uid' => 5, 'sys_language_uid' => 0]);
+        $this->connectionPool = $this->createConnectionPool(
+            [['uid' => 5, 'sys_language_uid' => 0], ['uid' => 6, 'sys_language_uid' => 0]],
+            [['uid' => 99, 'sys_language_uid' => 1, 'l10n_parent' => 5], ['uid' => 100, 'sys_language_uid' => 1, 'l10n_parent' => 6]],
+        );
+        $handler = $this->createHandler(new BackendUserService());
+        $button = $this->createButton();
+
+        $entries = [
+            ['label' => 'First', 'table' => 'pages', 'uid' => 5, 'url' => null, 'icon' => null],
+            ['label' => 'Second', 'table' => 'pages', 'uid' => 6, 'url' => null, 'icon' => null],
+        ];
+
+        $this->connectionPool->expects(self::exactly(2))->method('getQueryBuilderForTable');
+        $handler->handleData($button, $entries, ['icon' => 'content-text'], 1, '#anchor');
+
+        self::assertSame(['div_data', 'data_0', 'data_1'], array_keys($button->getChildren()));
+    }
+
     /**
-     * @param array<string, mixed>|false $record
+     * @param array<string, mixed>|false $record      row returned for the requested uid
+     * @param array<string, mixed>|false $translation row returned by the translation query
      */
-    private function registerRecordLookup(array|false $record): void
+    private function registerRecordLookup(array|false $record, array|false $translation = false): void
     {
         $GLOBALS['TCA']['pages'] = ['ctrl' => []];
         $this->registerTcaSchemaFactory();
-        GeneralUtility::addInstance(
-            ConnectionPool::class,
-            $this->createConnectionPoolReturning($record),
+        $this->connectionPool = $this->createConnectionPool(
+            false === $record ? [] : [$record],
+            false === $translation ? [] : [$translation],
         );
     }
 
@@ -481,12 +503,12 @@ final class AdditionalDataHandlerTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed>|false $record
+     * @param list<array<string, mixed>> ...$rowsPerQuery rows of the consecutive queries
      */
-    private function createConnectionPoolReturning(array|false $record): ConnectionPool
+    private function createConnectionPool(array ...$rowsPerQuery): ConnectionPool&MockObject
     {
         $result = $this->createMock(Result::class);
-        $result->method('fetchAssociative')->willReturn($record);
+        $result->method('fetchAllAssociative')->willReturnOnConsecutiveCalls(...array_values([...$rowsPerQuery, [], []]));
 
         $queryBuilder = $this->createMock(QueryBuilder::class);
         $queryBuilder->method('getRestrictions')->willReturn($this->createMock(DefaultRestrictionContainer::class));
@@ -519,14 +541,11 @@ final class AdditionalDataHandlerTest extends TestCase
 
     private function createHandler(BackendUserService $backendUserService): AdditionalDataHandler
     {
-        $iconFactory = $this->createMock(IconFactory::class);
-        $iconFactory->method('getIcon')->willReturn($this->createMock(Icon::class));
-
         return new AdditionalDataHandler(
             $backendUserService,
             new UrlBuilderService(),
-            new IconService($iconFactory),
-            new ContentElementRepository($this->createMock(ConnectionPool::class)),
+            new IconService($this->createIconFactory()),
+            new ContentElementRepository($this->connectionPool ?? $this->createConnectionPool()),
         );
     }
 }

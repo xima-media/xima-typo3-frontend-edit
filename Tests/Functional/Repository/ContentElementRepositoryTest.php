@@ -199,34 +199,13 @@ final class ContentElementRepositoryTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function getTranslatedRecordReturnsTranslationRow(): void
+    public function getTranslatedRecordsResolvesTtContentViaTransOrigPointerField(): void
     {
-        $record = $this->subject->getTranslatedRecord('pages', 2, 1);
+        $records = $this->subject->getTranslatedRecords('tt_content', [1, 2], 1);
 
-        self::assertIsArray($record);
-        self::assertSame(5, (int) $record['uid']);
-    }
-
-    #[Test]
-    public function getTranslatedRecordReturnsFalseWhenNoTranslationExists(): void
-    {
-        self::assertFalse($this->subject->getTranslatedRecord('pages', 3, 1));
-    }
-
-    #[Test]
-    public function getTranslatedRecordResolvesTtContentViaTransOrigPointerField(): void
-    {
-        $record = $this->subject->getTranslatedRecord('tt_content', 1, 1);
-
-        self::assertIsArray($record);
-        self::assertSame(3, (int) $record['uid']);
-        self::assertSame('Translated DE', $record['header']);
-    }
-
-    #[Test]
-    public function getTranslatedRecordReturnsFalseForUntranslatedTtContent(): void
-    {
-        self::assertFalse($this->subject->getTranslatedRecord('tt_content', 2, 1));
+        self::assertSame([1], array_keys($records));
+        self::assertSame(3, (int) $records[1]['uid']);
+        self::assertSame('Translated DE', $records[1]['header']);
     }
 
     #[Test]
