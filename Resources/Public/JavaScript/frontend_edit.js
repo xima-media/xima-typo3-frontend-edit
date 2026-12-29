@@ -1389,20 +1389,22 @@
     },
 
     /**
-     * Validates URL to prevent javascript: and other dangerous protocols.
+     * Allowlist like AdditionalDataHandler::isSafeUrl(): relative or http(s) URLs only.
+     * Browsers read a leading backslash as a slash, so "\\host" is scheme-relative too.
      */
     isValidUrl(url) {
       if (!url || typeof url !== 'string') {
         return false;
       }
-      const trimmed = url.trim().toLowerCase();
-      // Block javascript:, data:, vbscript: protocols
-      if (trimmed.startsWith('javascript:') ||
-          trimmed.startsWith('data:') ||
-          trimmed.startsWith('vbscript:')) {
+      const trimmed = url.trim();
+      if (/[\x00-\x1F\x7F]/.test(trimmed) || trimmed.replace(/\\/g, '/').startsWith('//')) {
         return false;
       }
-      return true;
+      try {
+        return ['http:', 'https:'].includes(new URL(trimmed, window.location.href).protocol);
+      } catch {
+        return false;
+      }
     },
 
     /**

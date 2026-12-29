@@ -63,7 +63,10 @@ Edit/More actions buttons. :code:`buttonSpec`:
 
 - ``html`` - inner HTML of the button (e.g. an inline SVG icon)
 - ``label`` - accessible label, also used as the tooltip
-- ``href`` - renders an :code:`<a>` instead of a :code:`<button>`
+- ``href`` - renders an :code:`<a>` instead of a :code:`<button>`. Only
+  relative and ``http(s)`` URLs are accepted, the same rule applies to URLs
+  added through the PSR-14 dropdown events. Other schemes such as ``mailto:``
+  leave the entry without a link.
 - ``onClick`` - click handler
 
 ..  code-block:: javascript
