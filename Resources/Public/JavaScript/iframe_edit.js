@@ -990,7 +990,7 @@
           // v13 (no sidebar): the modal handles all frontend-edit links.
           target =
             e.target.closest('.frontend-edit__btn--edit') ||
-            e.target.closest('.frontend-edit__dropdown a:not(.hide):not(.delete)') ||
+            e.target.closest('.frontend-edit__dropdown a') ||
             e.target.closest('.frontend-edit__sticky-dropdown a') ||
             e.target.closest('.frontend-edit__column-btn') ||
             e.target.closest('.frontend-edit__insert-btn') ||

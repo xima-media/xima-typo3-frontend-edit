@@ -59,7 +59,7 @@ After a hide or delete action, the extension clears TYPO3's own page cache
 for the affected page - that part happens automatically. It has no way to
 purge an external cache layer (Varnish, a CDN) sitting in front of TYPO3,
 since that requires cache-tag/ban integration specific to that layer. If
-such a cache is in front of your site, the redirect after hide/delete may
+such a cache is in front of your site, the page reload after hide/delete may
 briefly show a stale version of the page until that external cache's own
 TTL or invalidation logic catches up.
 

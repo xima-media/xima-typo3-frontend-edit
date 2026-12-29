@@ -139,6 +139,10 @@
 				<source />
 				<target>Inhaltselement angelegt</target>
 			</trans-unit>
+			<trans-unit id="notification.hideError">
+				<source />
+				<target>Das Inhaltselement konnte nicht deaktiviert werden</target>
+			</trans-unit>
 			<trans-unit id="modal.expand">
 				<source />
 				<target>Im Backend öffnen</target>

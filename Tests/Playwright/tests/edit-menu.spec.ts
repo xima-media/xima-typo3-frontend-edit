@@ -38,6 +38,8 @@ test('edit menu opens on hover with the default actions', async ({ page }) => {
   await expect(dropdown.locator('[role="menuitem"]').first()).toBeVisible();
   await expect(dropdown.locator('.hide')).toBeVisible();
   await expect(dropdown.locator('.delete')).toBeVisible();
+  await expect(dropdown.locator('.delete')).toHaveJSProperty('tagName', 'BUTTON');
+  await expect(dropdown.locator('.delete')).not.toHaveAttribute('href');
 });
 
 test('the edit menu closes automatically once keyboard focus moves outside it', async ({ page }) => {

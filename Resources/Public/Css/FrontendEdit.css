@@ -396,6 +396,7 @@
 }
 
 .frontend-edit__dropdown a,
+.frontend-edit__dropdown button,
 .frontend-edit__dropdown div {
     display: flex;
     align-items: center;
@@ -413,11 +414,32 @@
     transition: background 0.1s ease;
 }
 
-.frontend-edit__dropdown a:hover {
+.frontend-edit__dropdown button {
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    box-shadow: none;
+    font-family: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: none;
+    appearance: none;
+}
+
+.frontend-edit__dropdown a:hover,
+.frontend-edit__dropdown button:hover {
+    color: var(--xfe-text-primary);
     background: var(--xfe-bg-hover);
 }
 
+.frontend-edit__dropdown [role="menuitem"]:focus-visible {
+    outline: 2px solid var(--xfe-outline-color);
+    outline-offset: -2px;
+}
+
 .frontend-edit__dropdown a svg,
+.frontend-edit__dropdown button svg,
 .frontend-edit__dropdown div svg {
     width: 16px;
     height: 16px;
