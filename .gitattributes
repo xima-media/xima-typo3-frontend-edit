@@ -11,7 +11,11 @@
 /CODEOWNERS                    export-ignore
 /composer.lock                 export-ignore
 /CONTRIBUTING.md               export-ignore
+<<<<<<< before updating
 /docker-compose.yml             export-ignore
+=======
+/docs                          export-ignore
+>>>>>>> after updating
 /packaging_exclude.php         export-ignore
 /phpunit.functional.xml        export-ignore
 /phpunit.xml                   export-ignore
