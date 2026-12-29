@@ -17,9 +17,13 @@ use KonradMichalik\Ttt\Attribute\WithGlobal;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use Xima\XimaTypo3FrontendEdit\Configuration;
 use Xima\XimaTypo3FrontendEdit\Service\Authentication\BackendUserService;
-use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeBackendUser;
+use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\{FakeBackendUser, FrontendEditRenderingContext};
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeSetRegistry;
 use Xima\XimaTypo3FrontendEdit\ViewHelpers\ColumnTargetViewHelper;
 
 /**
@@ -36,13 +40,25 @@ final class ColumnTargetViewHelperTest extends TestCase
         unset($GLOBALS['BE_USER']);
     }
 
+    /**
+     * Without the site set the page cache is shared with visitors, see #374.
+     */
+    #[Test]
+    #[WithGlobal('BE_USER', new FakeBackendUser())]
+    public function renderReturnsEmptyStringWhenFrontendEditIsDisabledForTheSite(): void
+    {
+        $viewHelper = $this->createViewHelper(false);
+        $viewHelper->setArguments(['colPos' => 0, 'containerUid' => null]);
+
+        self::assertSame('', $viewHelper->render());
+    }
+
     #[Test]
     public function renderReturnsEmptyStringWhenNoBackendUser(): void
     {
         unset($GLOBALS['BE_USER']);
 
-        $viewHelper = new ColumnTargetViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['colPos' => 0, 'containerUid' => null]);
 
         self::assertSame('', $viewHelper->render());
@@ -65,8 +81,7 @@ final class ColumnTargetViewHelperTest extends TestCase
         $backendUser->method('getTSConfig')->willReturn($tsConfig);
         $GLOBALS['BE_USER'] = $backendUser;
 
-        $viewHelper = new ColumnTargetViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['colPos' => 0, 'containerUid' => null]);
 
         self::assertSame('<div data-xfe-colpos="0" hidden></div>', $viewHelper->render());
@@ -85,8 +100,7 @@ final class ColumnTargetViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsHiddenDivWithColPos(): void
     {
-        $viewHelper = new ColumnTargetViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['colPos' => 3, 'containerUid' => null]);
 
         $result = $viewHelper->render();
@@ -98,8 +112,7 @@ final class ColumnTargetViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderIncludesContainerUidAttribute(): void
     {
-        $viewHelper = new ColumnTargetViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['colPos' => 200, 'containerUid' => 42]);
 
         $result = $viewHelper->render();
@@ -111,12 +124,20 @@ final class ColumnTargetViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderOmitsContainerAttributeWhenNull(): void
     {
-        $viewHelper = new ColumnTargetViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['colPos' => 0, 'containerUid' => null]);
 
         $result = $viewHelper->render();
 
         self::assertStringNotContainsString('data-xfe-container', $result);
+    }
+
+    private function createViewHelper(bool $frontendEditEnabled = true): ColumnTargetViewHelper
+    {
+        $viewHelper = new ColumnTargetViewHelper(new BackendUserService(), new SettingsService(self::createStub(ExtensionConfiguration::class), self::createStub(SiteFinder::class), new FakeSetRegistry()));
+        $viewHelper->setRenderingContext(FrontendEditRenderingContext::create($frontendEditEnabled));
+        $viewHelper->initializeArguments();
+
+        return $viewHelper;
     }
 }

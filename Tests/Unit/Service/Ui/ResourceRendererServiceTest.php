@@ -30,6 +30,7 @@ use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
 use Xima\XimaTypo3FrontendEdit\Service\Menu\PageMenuGenerator;
 use Xima\XimaTypo3FrontendEdit\Service\Ui\{BackendSettingsService, ResourceRendererService, UrlBuilderService};
 use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\{FakeBackendUser, FakeUriBuilder};
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeSetRegistry;
 
 use function dirname;
 
@@ -212,7 +213,7 @@ final class ResourceRendererServiceTest extends TestCase
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willReturn(['frontendDebugMode' => $debugMode]);
 
-        $settingsService = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class));
+        $settingsService = new SettingsService($extensionConfiguration, $this->createMock(SiteFinder::class), new FakeSetRegistry());
         $backendUserService = new BackendUserService();
         $urlBuilderService = new UrlBuilderService();
         $pageMenuGenerator = (new ReflectionClass(PageMenuGenerator::class))->newInstanceWithoutConstructor();

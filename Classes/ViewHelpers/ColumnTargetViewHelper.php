@@ -15,6 +15,7 @@ namespace Xima\XimaTypo3FrontendEdit\ViewHelpers;
 
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 use Xima\XimaTypo3FrontendEdit\Service\Authentication\BackendUserService;
+use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
 
 use function sprintf;
 
@@ -33,6 +34,7 @@ class ColumnTargetViewHelper extends AbstractViewHelper
 
     public function __construct(
         private readonly BackendUserService $backendUserService,
+        private readonly SettingsService $settingsService,
     ) {}
 
     public function initializeArguments(): void
@@ -43,7 +45,7 @@ class ColumnTargetViewHelper extends AbstractViewHelper
 
     public function render(): string
     {
-        if (!$this->backendUserService->isLoggedIn()) {
+        if (!$this->backendUserService->isLoggedIn() || !$this->settingsService->isEnabledInRenderingContext($this->renderingContext)) {
             return '';
         }
 

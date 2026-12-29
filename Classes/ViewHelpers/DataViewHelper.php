@@ -15,6 +15,7 @@ namespace Xima\XimaTypo3FrontendEdit\ViewHelpers;
 
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
+use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
 
 use function sprintf;
 
@@ -30,6 +31,10 @@ class DataViewHelper extends AbstractViewHelper
      * @var bool
      */
     protected $escapeOutput = false;
+
+    public function __construct(
+        private readonly SettingsService $settingsService,
+    ) {}
 
     public function initializeArguments(): void
     {
@@ -71,7 +76,7 @@ class DataViewHelper extends AbstractViewHelper
     public function render(): string
     {
         $backendUser = $GLOBALS['BE_USER'] ?? null;
-        if (!$backendUser instanceof BackendUserAuthentication) {
+        if (!$backendUser instanceof BackendUserAuthentication || !$this->settingsService->isEnabledInRenderingContext($this->renderingContext)) {
             return '';
         }
         if (

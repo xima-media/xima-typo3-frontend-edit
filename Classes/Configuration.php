@@ -22,6 +22,7 @@ namespace Xima\XimaTypo3FrontendEdit;
 class Configuration
 {
     final public const EXT_KEY = 'xima_typo3_frontend_edit';
+    final public const SITE_SET = 'xima/xima-typo3-frontend-edit';
     final public const UC_KEY_DISABLED = 'frontendEditDisabled';
     final public const USER_TSCONFIG_KEY = 'tx_ximatypo3frontendedit.';
     final public const USER_TSCONFIG_DISABLED = 'disabled';

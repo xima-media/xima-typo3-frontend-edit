@@ -18,9 +18,13 @@ use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use Xima\XimaTypo3FrontendEdit\Configuration;
 use Xima\XimaTypo3FrontendEdit\Service\Authentication\BackendUserService;
-use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeBackendUser;
+use Xima\XimaTypo3FrontendEdit\Service\Configuration\SettingsService;
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\{FakeBackendUser, FrontendEditRenderingContext};
+use Xima\XimaTypo3FrontendEdit\Tests\Unit\Fixtures\FakeSetRegistry;
 use Xima\XimaTypo3FrontendEdit\ViewHelpers\EditableViewHelper;
 
 /**
@@ -37,13 +41,25 @@ final class EditableViewHelperTest extends TestCase
         unset($GLOBALS['BE_USER']);
     }
 
+    /**
+     * Without the site set the page cache is shared with visitors, see #374.
+     */
+    #[Test]
+    #[WithGlobal('BE_USER', new FakeBackendUser())]
+    public function renderReturnsEmptyStringWhenFrontendEditIsDisabledForTheSite(): void
+    {
+        $viewHelper = $this->createViewHelper(false);
+        $viewHelper->setArguments(['record' => null, 'uid' => 42, 'table' => 'tt_content']);
+
+        self::assertSame('', $viewHelper->render());
+    }
+
     #[Test]
     public function renderReturnsEmptyStringWhenNoBackendUser(): void
     {
         unset($GLOBALS['BE_USER']);
 
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => null, 'uid' => 42, 'table' => 'tt_content']);
 
         self::assertSame('', $viewHelper->render());
@@ -66,8 +82,7 @@ final class EditableViewHelperTest extends TestCase
         $backendUser->method('getTSConfig')->willReturn($tsConfig);
         $GLOBALS['BE_USER'] = $backendUser;
 
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => null, 'uid' => 42, 'table' => 'tt_content']);
 
         self::assertSame(' data-frontend-edit="tt_content:42"', $viewHelper->render());
@@ -86,8 +101,7 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsEmptyStringWhenNeitherRecordNorUidGiven(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => null, 'uid' => null, 'table' => 'tt_content']);
 
         self::assertSame('', $viewHelper->render());
@@ -97,8 +111,7 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsEmptyStringForNonPositiveUid(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => null, 'uid' => 0, 'table' => 'tt_content']);
 
         self::assertSame('', $viewHelper->render());
@@ -108,8 +121,7 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsDataAttributeFromUidArgument(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => null, 'uid' => 42, 'table' => 'tt_content']);
 
         self::assertSame(' data-frontend-edit="tt_content:42"', $viewHelper->render());
@@ -119,8 +131,7 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsDataAttributeFromRecordArgument(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => ['uid' => 99, 'CType' => 'text'], 'uid' => null, 'table' => 'tt_content']);
 
         self::assertSame(' data-frontend-edit="tt_content:99"', $viewHelper->render());
@@ -138,8 +149,7 @@ final class EditableViewHelperTest extends TestCase
             }
         };
 
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => $record, 'uid' => null, 'table' => 'tx_news_domain_model_news']);
 
         self::assertSame(' data-frontend-edit="tx_news_domain_model_news:7"', $viewHelper->render());
@@ -149,8 +159,7 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsEmptyStringForRecordObjectWithoutUid(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => new stdClass(), 'uid' => null, 'table' => 'tt_content']);
 
         self::assertSame('', $viewHelper->render());
@@ -160,8 +169,7 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderPrefersUidArgumentOverRecordArgument(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => ['uid' => 99], 'uid' => 42, 'table' => 'tt_content']);
 
         self::assertSame(' data-frontend-edit="tt_content:42"', $viewHelper->render());
@@ -171,8 +179,7 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsDataAttributeWithCustomTable(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => null, 'uid' => 42, 'table' => 'tx_news_domain_model_news']);
 
         self::assertSame(' data-frontend-edit="tx_news_domain_model_news:42"', $viewHelper->render());
@@ -182,10 +189,18 @@ final class EditableViewHelperTest extends TestCase
     #[WithGlobal('BE_USER', new FakeBackendUser())]
     public function renderReturnsEmptyStringForInvalidTableFormat(): void
     {
-        $viewHelper = new EditableViewHelper(new BackendUserService());
-        $viewHelper->initializeArguments();
+        $viewHelper = $this->createViewHelper();
         $viewHelper->setArguments(['record' => null, 'uid' => 42, 'table' => 'tt_content"><script>']);
 
         self::assertSame('', $viewHelper->render());
+    }
+
+    private function createViewHelper(bool $frontendEditEnabled = true): EditableViewHelper
+    {
+        $viewHelper = new EditableViewHelper(new BackendUserService(), new SettingsService(self::createStub(ExtensionConfiguration::class), self::createStub(SiteFinder::class), new FakeSetRegistry()));
+        $viewHelper->setRenderingContext(FrontendEditRenderingContext::create($frontendEditEnabled));
+        $viewHelper->initializeArguments();
+
+        return $viewHelper;
     }
 }

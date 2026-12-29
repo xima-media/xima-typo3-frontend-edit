@@ -19,7 +19,9 @@ use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\Entity\{Site, SiteSettings};
+use TYPO3\CMS\Core\Site\Set\SetRegistry;
 use TYPO3\CMS\Core\Site\SiteFinder;
+use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use Xima\XimaTypo3FrontendEdit\Configuration;
 
 use function array_map;
@@ -38,6 +40,7 @@ final readonly class SettingsService
     public function __construct(
         private ExtensionConfiguration $extensionConfiguration,
         private SiteFinder $siteFinder,
+        private SetRegistry $setRegistry,
     ) {}
 
     /**
@@ -46,12 +49,27 @@ final readonly class SettingsService
      */
     public function isEnabled(ServerRequestInterface $request): bool
     {
-        $settings = $this->getSiteSettings($request);
-        if (null === $settings) {
+        $site = $request->getAttribute('site');
+        if (!$site instanceof Site || !$this->includesSiteSet($site)) {
             return false;
         }
 
-        return (bool) $settings->get('frontendEdit.enabled', true);
+        return (bool) $site->getSettings()->get('frontendEdit.enabled', false);
+    }
+
+    /**
+     * For ViewHelpers: without a request in the rendering context there is no site to check.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function isEnabledInRenderingContext(?RenderingContextInterface $renderingContext): bool
+    {
+        if (null === $renderingContext || !$renderingContext->hasAttribute(ServerRequestInterface::class)) {
+            return false;
+        }
+
+        return $this->isEnabled($renderingContext->getAttribute(ServerRequestInterface::class));
     }
 
     /**
@@ -249,6 +267,22 @@ final readonly class SettingsService
         } catch (Exception) {
             return false;
         }
+    }
+
+    /**
+     * The value of frontendEdit.enabled alone is not enough: settings.yaml keeps it without
+     * the set, but the TypoScript that gives backend users their own page cache entries only
+     * ships with the set.
+     */
+    private function includesSiteSet(Site $site): bool
+    {
+        foreach ($this->setRegistry->getSets(...$site->getSets()) as $set) {
+            if (Configuration::SITE_SET === $set->name) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function getSiteSettings(ServerRequestInterface $request): ?SiteSettings

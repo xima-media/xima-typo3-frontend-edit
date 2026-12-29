@@ -58,7 +58,8 @@ Step 2: Include the site set
 ============================
 
 The extension ships a site set that registers its settings and TypoScript.
-Without it, nothing is injected into the frontend.
+Without it, nothing is injected into the frontend and the ``xfe:`` ViewHelpers
+render nothing.
 
 ..  tabs::
 
